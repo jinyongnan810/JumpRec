@@ -29,6 +29,9 @@
         }
       }
     },
+    "--" : {
+      "shouldTranslate" : false
+    },
     "%@ jumps" : {
       "localizations" : {
         "ja" : {
@@ -262,27 +265,24 @@
         }
       }
     },
-    "--" : {
-      "shouldTranslate" : false
-    },
     "100+ jump workouts" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "100回以上のワークアウト"
+            "state" : "machine_translated",
+            "value" : "100回以上のジャンプが対象"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "100회 이상 줄넘기 운동"
+            "value" : "100회 이상 뛴 운동"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "100 次以上的运动"
+            "state" : "machine_translated",
+            "value" : "单次 100 跳以上的运动"
           }
         },
         "zh-Hant" : {
@@ -491,6 +491,34 @@
         }
       }
     },
+    "cal" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        }
+      }
+    },
     "Close results" : {
       "localizations" : {
         "ja" : {
@@ -551,8 +579,8 @@
       "localizations" : {
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloudに接続中..."
+            "state" : "machine_translated",
+            "value" : "iCloudに接続中…"
           }
         },
         "ko" : {
@@ -635,8 +663,8 @@
       "localizations" : {
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloudからダウンロード中..."
+            "state" : "machine_translated",
+            "value" : "iCloudからダウンロード中…"
           }
         },
         "ko" : {
@@ -697,8 +725,8 @@
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "無料上限に到達しました"
+            "state" : "machine_translated",
+            "value" : "無料枠の上限に達しました"
           }
         },
         "ko" : {
@@ -783,34 +811,6 @@
         }
       }
     },
-    "Health Permissions" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ヘルスケアのアクセス許可"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "건강 권한"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "健康权限"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "健康權限"
-          }
-        }
-      }
-    },
     "Health data is unavailable on this device." : {
       "localizations" : {
         "ja" : {
@@ -835,6 +835,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此裝置無法使用健康資料。"
+          }
+        }
+      }
+    },
+    "Health Permissions" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルスケアのアクセス許可"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건강 권한"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "健康权限"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "健康權限"
           }
         }
       }
@@ -979,30 +1007,30 @@
         }
       }
     },
-    "JUMPS" : {
+    "Jump count goal" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ジャンプ"
+            "value" : "ジャンプ回数目標"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "횟수"
+            "value" : "줄넘기 횟수 목표"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "次数"
+            "value" : "跳跃次数目标"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "次數"
+            "value" : "跳躍次數目標"
           }
         }
       }
@@ -1031,34 +1059,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "跳躍偵測"
-          }
-        }
-      }
-    },
-    "Jump count goal" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ジャンプ回数目標"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "줄넘기 횟수 목표"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "跳跃次数目标"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "跳躍次數目標"
           }
         }
       }
@@ -1115,6 +1115,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "跳躍次數"
+          }
+        }
+      }
+    },
+    "JUMPS" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ジャンプ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "횟수"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次數"
           }
         }
       }
@@ -1185,8 +1213,8 @@
       "localizations" : {
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "最長セッション"
+            "state" : "machine_translated",
+            "value" : "最長ワークアウト"
           }
         },
         "ko" : {
@@ -1237,34 +1265,6 @@
         }
       }
     },
-    "MINUTES" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "分"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "분"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "分钟"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "分鐘"
-          }
-        }
-      }
-    },
     "Membership" : {
       "localizations" : {
         "en" : {
@@ -1295,6 +1295,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "會員資格"
+          }
+        }
+      }
+    },
+    "MINUTES" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "분"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分鐘"
           }
         }
       }
@@ -1611,8 +1639,8 @@
       "localizations" : {
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "購入の検証に失敗しました。もう一度お試しください。"
+            "state" : "machine_translated",
+            "value" : "購入の確認に失敗しました。もう一度お試しください。"
           }
         },
         "ko" : {
@@ -1771,62 +1799,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在「健康」中檢視"
-          }
-        }
-      }
-    },
-    "START" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "開始"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "시작"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "开始"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "開始"
-          }
-        }
-      }
-    },
-    "STOP" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "終了"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "종료"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "结束"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "結束"
           }
         }
       }
@@ -2088,8 +2060,8 @@
       "localizations" : {
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "高効率カロリーバーン"
+            "state" : "machine_translated",
+            "value" : "高効率カロリー消費"
           }
         },
         "ko" : {
@@ -2196,6 +2168,34 @@
         }
       }
     },
+    "START" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開始"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시작"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開始"
+          }
+        }
+      }
+    },
     "Starts a three second countdown before the workout begins." : {
       "localizations" : {
         "ja" : {
@@ -2248,6 +2248,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "穩定節奏"
+          }
+        }
+      }
+    },
+    "STOP" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종료"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结束"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結束"
           }
         }
       }
@@ -2420,34 +2448,6 @@
         }
       }
     },
-    "Unable to Update Permissions" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アクセス許可を更新できません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "권한을 업데이트할 수 없음"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法更新权限"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法更新權限"
-          }
-        }
-      }
-    },
     "Unable to prepare workout permissions. Please try again or review access in Settings." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2473,6 +2473,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法準備運動權限。請重試或在「設定」中檢視權限。"
+          }
+        }
+      }
+    },
+    "Unable to Update Permissions" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アクセス許可を更新できません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "권한을 업데이트할 수 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法更新权限"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法更新權限"
           }
         }
       }
@@ -2543,8 +2571,8 @@
       "localizations" : {
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloudにアップロード中..."
+            "state" : "machine_translated",
+            "value" : "iCloudにアップロード中…"
           }
         },
         "ko" : {
@@ -2595,6 +2623,34 @@
         }
       }
     },
+    "Workout countdown" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ワークアウト開始カウントダウン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "운동 카운트다운"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运动开始倒计时"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "運動開始倒數"
+          }
+        }
+      }
+    },
     "Workout Permissions" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2620,34 +2676,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "運動權限"
-          }
-        }
-      }
-    },
-    "Workout countdown" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ワークアウト開始カウントダウン"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "운동 카운트다운"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "运动开始倒计时"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "運動開始倒數"
           }
         }
       }
@@ -2682,34 +2710,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "您已完成 10 次免費運動。歡迎在 iPhone 上開啟 JumpRec 解鎖無限次運動。"
-          }
-        }
-      }
-    },
-    "cal" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kcal"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kcal"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kcal"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kcal"
           }
         }
       }

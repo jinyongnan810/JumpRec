@@ -90,20 +90,20 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "JumpRec은 운동을 측정하고 요약하기 위해 건강 정보를 읽습니다."
+            "state" : "machine_translated",
+            "value" : "JumpRec은 Apple Watch에서 진행 중인 운동을 iPhone에 표시하기 위해 운동 데이터를 읽습니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "JumpRec 读取健康信息以测量并总结您的运动数据。"
+            "state" : "machine_translated",
+            "value" : "JumpRec 会读取运动数据，以便在 iPhone 上同步显示 Apple Watch 中正在进行的运动。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "JumpRec 會讀取健康資訊以測量並彙整您的運動資料。"
+            "state" : "machine_translated",
+            "value" : "JumpRec 會讀取運動資料，以便在 iPhone 上同步顯示 Apple Watch 中正在進行的運動。"
           }
         }
       }
@@ -125,20 +125,20 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "JumpRec은 운동 및 활동 에너지 데이터를 건강 앱에 저장합니다."
+            "state" : "machine_translated",
+            "value" : "JumpRec은 Apple Watch의 활동이 iPhone에 표시되도록 운동을 건강 앱에 저장합니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "JumpRec 会将您的运动和活动能量数据保存至“健康”。"
+            "state" : "machine_translated",
+            "value" : "JumpRec 会保存运动记录，以便您的 Apple Watch 活动数据显示在 iPhone 上。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "JumpRec 會將您的運動與活動能量資料儲存至「健康」。"
+            "state" : "machine_translated",
+            "value" : "JumpRec 會儲存運動紀錄，以便您的 Apple Watch 活動資料顯示在 iPhone 上。"
           }
         }
       }

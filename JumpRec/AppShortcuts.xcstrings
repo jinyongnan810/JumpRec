@@ -20,7 +20,7 @@
         },
         "ja" : {
           "stringSet" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "values" : [
               "${applicationName}の通算ジャンプ回数",
               "${applicationName}の合計ジャンプ数",
@@ -28,7 +28,7 @@
               "${applicationName}の総ワークアウト数",
               "${applicationName}のワークアウト統計",
               "${applicationName}でワークアウト統計を確認",
-              "${applicationName}のワークアウト統計を取得"
+              "${applicationName}のワークアウト統計を見る"
             ]
           }
         },
@@ -48,7 +48,7 @@
         },
         "zh-Hans" : {
           "stringSet" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "values" : [
               "在${applicationName}查看累计跳跃次数",
               "在${applicationName}查看总跳跃次数",
@@ -56,7 +56,7 @@
               "在${applicationName}查看累计运动次数",
               "在${applicationName}查看运动统计",
               "查看${applicationName}的运动统计",
-              "获取${applicationName}的运动数据统计"
+              "在${applicationName}查看运动数据统计"
             ]
           }
         },
@@ -152,9 +152,9 @@
         },
         "ja" : {
           "stringSet" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "values" : [
-              "${applicationName}で最新のワークアウトを取得",
+              "${applicationName}で最新のワークアウトを見る",
               "${applicationName}の前回のワークアウト",
               "${applicationName}で前回のワークアウトを確認",
               "${applicationName}で前回の縄跳びの結果を確認"
@@ -174,22 +174,22 @@
         },
         "zh-Hans" : {
           "stringSet" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "values" : [
-              "获取${applicationName}最近一次运动",
+              "查看${applicationName}最近一次运动",
               "在${applicationName}查看上次运动",
-              "在${applicationName}检查上次运动",
+              "在${applicationName}查看最近一次运动记录",
               "我上次在${applicationName}跳得怎么样"
             ]
           }
         },
         "zh-Hant" : {
           "stringSet" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "values" : [
-              "取得${applicationName}最近一次運動",
+              "查看${applicationName}最近一次運動",
               "在${applicationName}查看上次運動",
-              "在${applicationName}檢查上次運動",
+              "在${applicationName}查看最近一次運動紀錄",
               "我上次在${applicationName}跳得如何"
             ]
           }

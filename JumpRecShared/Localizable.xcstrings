@@ -225,12 +225,40 @@
         }
       }
     },
-    "Connecting to iCloud..." : {
+    "cal" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iCloudに接続中..."
+            "value" : "kcal"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal"
+          }
+        }
+      }
+    },
+    "Connecting to iCloud..." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "iCloudに接続中…"
           }
         },
         "ko" : {
@@ -257,8 +285,8 @@
       "localizations" : {
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloudからダウンロード中..."
+            "state" : "machine_translated",
+            "value" : "iCloudからダウンロード中…"
           }
         },
         "ko" : {
@@ -285,8 +313,8 @@
       "localizations" : {
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "ヘッドフォンのモーション"
+            "state" : "machine_translated",
+            "value" : "ヘッドフォンのモーション検知"
           }
         },
         "ko" : {
@@ -305,34 +333,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "耳機動作感測"
-          }
-        }
-      }
-    },
-    "Health Permissions" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ヘルスケアのアクセス許可"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "건강 권한"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "健康权限"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "健康權限"
           }
         }
       }
@@ -361,6 +361,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此裝置無法使用健康資料。"
+          }
+        }
+      }
+    },
+    "Health Permissions" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルスケアのアクセス許可"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건강 권한"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "健康权限"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "健康權限"
           }
         }
       }
@@ -453,8 +481,8 @@
       "localizations" : {
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "最長セッション"
+            "state" : "machine_translated",
+            "value" : "最長ワークアウト"
           }
         },
         "ko" : {
@@ -789,8 +817,8 @@
       "localizations" : {
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "購入の検証に失敗しました。もう一度お試しください。"
+            "state" : "machine_translated",
+            "value" : "購入の確認に失敗しました。もう一度お試しください。"
           }
         },
         "ko" : {
@@ -1097,8 +1125,8 @@
       "localizations" : {
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "高効率カロリーバーン"
+            "state" : "machine_translated",
+            "value" : "高効率カロリー消費"
           }
         },
         "ko" : {
@@ -1237,8 +1265,8 @@
       "localizations" : {
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloudにアップロード中..."
+            "state" : "machine_translated",
+            "value" : "iCloudにアップロード中…"
           }
         },
         "ko" : {
@@ -1285,34 +1313,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用支援的耳機來計算跳躍次數。"
-          }
-        }
-      }
-    },
-    "cal" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kcal"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kcal"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kcal"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kcal"
           }
         }
       }
