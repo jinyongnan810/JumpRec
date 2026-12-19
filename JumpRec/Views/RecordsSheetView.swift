@@ -9,9 +9,11 @@ import SwiftUI
 struct RecordsSheetView: View {
     @Query(sort: \PersonalRecord.kindRawValue) private var records: [PersonalRecord]
     @Environment(MyDataStore.self) private var dataStore
+    @Environment(\.modelContext) private var modelContext
     @State private var isShowingClearRecordsConfirmation = false
     @State private var recordPendingDeletion: RecordItem?
     @State private var isShowingDeleteRecordConfirmation = false
+    @State private var selectedSession: JumpSession?
 
     private static let dateFormatter: DateFormatter = {
         let f = DateFormatter()
@@ -87,10 +89,27 @@ struct RecordsSheetView: View {
                 } else {
                     List {
                         ForEach(displayRecords) { record in
-                            RecordCardView(
-                                record: record,
-                                isHighlighted: unseenRecordKinds.contains(record.kind)
-                            )
+                            let matchedSession = findSession(for: record)
+                            Group {
+                                if let matchedSession {
+                                    Button {
+                                        selectedSession = matchedSession
+                                    } label: {
+                                        RecordCardView(
+                                            record: record,
+                                            isHighlighted: unseenRecordKinds.contains(record.kind),
+                                            showsDisclosure: true
+                                        )
+                                    }
+                                    .buttonStyle(.plain)
+                                } else {
+                                    RecordCardView(
+                                        record: record,
+                                        isHighlighted: unseenRecordKinds.contains(record.kind),
+                                        showsDisclosure: false
+                                    )
+                                }
+                            }
                             .listRowBackground(Color.clear)
                             .listRowInsets(EdgeInsets(top: 5, leading: 36, bottom: 5, trailing: 36))
                             .listRowSeparator(.hidden)
@@ -136,6 +155,9 @@ struct RecordsSheetView: View {
                     onDelete: confirmDeleteRecord
                 )
             )
+            .navigationDestination(item: $selectedSession) { session in
+                SessionDetailView(session: session)
+            }
         }
         .alert(
             "Delete all records?",
@@ -165,6 +187,33 @@ struct RecordsSheetView: View {
         dataStore.deletePersonalRecord(item.record)
         recordPendingDeletion = nil
         isShowingDeleteRecordConfirmation = false
+    }
+
+    /// Resolves the workout behind a record using its stored session ID, falling back to start timestamp for older records.
+    private func findSession(for item: RecordItem) -> JumpSession? {
+        if let sessionID = item.record.sessionID {
+            var descriptor = FetchDescriptor<JumpSession>(
+                predicate: #Predicate { session in
+                    session.id == sessionID
+                }
+            )
+            descriptor.fetchLimit = 1
+            if let session = try? modelContext.fetch(descriptor).first, !session.isDeleted {
+                return session
+            }
+        }
+
+        let targetDate = item.achievedAt
+        var descriptor = FetchDescriptor<JumpSession>(
+            predicate: #Predicate { session in
+                session.startedAt == targetDate
+            }
+        )
+        descriptor.fetchLimit = 1
+        if let session = try? modelContext.fetch(descriptor).first, !session.isDeleted {
+            return session
+        }
+        return nil
     }
 }
 
@@ -338,6 +387,7 @@ private struct RecordItem: Identifiable {
 private struct RecordCardView: View {
     let record: RecordItem
     let isHighlighted: Bool
+    var showsDisclosure = false
 
     private static let cardBg = Color(hex: 0x0F172A)
 
@@ -365,6 +415,13 @@ private struct RecordCardView: View {
                         .foregroundStyle(AppColors.textSecondary)
                 }
             }
+
+            if showsDisclosure {
+                Image(systemName: "chevron.right")
+                    .font(AppFonts.bodySmall)
+                    .foregroundStyle(AppColors.tabInactive)
+                    .accessibilityHidden(true)
+            }
         }
         .padding(16)
         .background(Self.cardBg)
@@ -374,7 +431,14 @@ private struct RecordCardView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityLabel)
         .accessibilityValue(accessibilityValue)
-        .accessibilityHint(isHighlighted ? Text("New personal record.") : Text(""))
+        .accessibilityHint(accessibilityHint)
+    }
+
+    private var accessibilityHint: Text {
+        if showsDisclosure {
+            return Text(isHighlighted ? "New personal record. Opens workout details." : "Opens workout details.")
+        }
+        return isHighlighted ? Text("New personal record.") : Text("")
     }
 
     private static let dateFormatter: DateFormatter = {

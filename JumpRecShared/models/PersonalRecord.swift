@@ -117,6 +117,8 @@ public final class PersonalRecord {
     public var displayValue: String?
     /// Stores when the record was achieved.
     public var achievedAt: Date?
+    /// Links the record back to its originating workout session when known.
+    public var sessionID: UUID?
 
     // MARK: - Derived Properties
 
@@ -143,11 +145,13 @@ public final class PersonalRecord {
         kind: PersonalRecordKind,
         metricValue: Double,
         displayValue: String,
-        achievedAt: Date
+        achievedAt: Date,
+        sessionID: UUID? = nil
     ) {
         kindRawValue = kind.rawValue
         self.metricValue = metricValue
         self.displayValue = displayValue
         self.achievedAt = achievedAt
+        self.sessionID = sessionID
     }
 }

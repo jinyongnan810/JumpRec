@@ -47,13 +47,15 @@ extension MyDataStore {
                 existingRecord.metricValue = candidate.metricValue
                 existingRecord.displayValue = candidate.displayValue
                 existingRecord.achievedAt = candidate.achievedAt
+                existingRecord.sessionID = candidate.sessionID
             } else {
                 modelContext.insert(
                     PersonalRecord(
                         kind: candidate.kind,
                         metricValue: candidate.metricValue,
                         displayValue: candidate.displayValue,
-                        achievedAt: candidate.achievedAt
+                        achievedAt: candidate.achievedAt,
+                        sessionID: candidate.sessionID
                     )
                 )
             }
@@ -145,7 +147,8 @@ extension MyDataStore {
                         format: String(localized: "%@ jumps"),
                         session.jumpCount.formatted()
                     ),
-                    achievedAt: session.startedAt
+                    achievedAt: session.startedAt,
+                    sessionID: session.id
                 )
             )
         }
@@ -159,7 +162,8 @@ extension MyDataStore {
                         format: String(localized: "%@ jumps"),
                         session.longestStreak.formatted()
                     ),
-                    achievedAt: session.startedAt
+                    achievedAt: session.startedAt,
+                    sessionID: session.id
                 )
             )
         }
@@ -175,7 +179,8 @@ extension MyDataStore {
                         format: String(localized: "%@ jumps"),
                         doubleUndersCount.formatted()
                     ),
-                    achievedAt: session.startedAt
+                    achievedAt: session.startedAt,
+                    sessionID: session.id
                 )
             )
         }
@@ -188,7 +193,8 @@ extension MyDataStore {
                     kind: .longestSession,
                     metricValue: Double(session.durationSeconds),
                     displayValue: formattedDuration(seconds: session.durationSeconds),
-                    achievedAt: session.startedAt
+                    achievedAt: session.startedAt,
+                    sessionID: session.id
                 )
             )
         }
@@ -199,7 +205,8 @@ extension MyDataStore {
                     kind: .mostCalories,
                     metricValue: session.caloriesBurned,
                     displayValue: "\(Int(session.caloriesBurned.rounded())) \(String(localized: "cal"))",
-                    achievedAt: session.startedAt
+                    achievedAt: session.startedAt,
+                    sessionID: session.id
                 )
             )
         }
@@ -210,7 +217,8 @@ extension MyDataStore {
                     kind: .bestJumpRate,
                     metricValue: peakRate,
                     displayValue: localizedRateText(Int(peakRate.rounded())),
-                    achievedAt: session.startedAt
+                    achievedAt: session.startedAt,
+                    sessionID: session.id
                 )
             )
         }
@@ -225,7 +233,8 @@ extension MyDataStore {
                     kind: .steadyRhythm,
                     metricValue: rhythmScore,
                     displayValue: localizedPercentText(rhythmScore),
-                    achievedAt: session.startedAt
+                    achievedAt: session.startedAt,
+                    sessionID: session.id
                 )
             )
         }
@@ -239,7 +248,8 @@ extension MyDataStore {
                     kind: .bestAverageJumpRate,
                     metricValue: averageRate,
                     displayValue: localizedRateText(Int(averageRate.rounded())),
-                    achievedAt: session.startedAt
+                    achievedAt: session.startedAt,
+                    sessionID: session.id
                 )
             )
         }
@@ -257,7 +267,8 @@ extension MyDataStore {
                     kind: .sneakyBurn,
                     metricValue: caloriesPerMinute,
                     displayValue: localizedCaloriesPerMinuteText(caloriesPerMinute),
-                    achievedAt: session.startedAt
+                    achievedAt: session.startedAt,
+                    sessionID: session.id
                 )
             )
         }
@@ -277,4 +288,5 @@ private struct PersonalRecordCandidate {
     let metricValue: Double
     let displayValue: String
     let achievedAt: Date
+    let sessionID: UUID
 }
