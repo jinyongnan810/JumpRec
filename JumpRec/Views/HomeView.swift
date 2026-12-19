@@ -32,6 +32,8 @@ struct HomeView: View {
     @State private var permissionErrorMessage = ""
     /// Controls presentation of the settings sheet.
     @State private var showSettingsView = false
+    /// Controls presentation of the compact goal editor sheet when tapping the idle ring.
+    @State private var showGoalEditor = false
     /// Coordinates the gear-button zoom transition with the presented settings sheet.
     @Namespace private var navigationTransitionNamespace
     /// Tracks the active countdown value, or `nil` when idle.
@@ -154,6 +156,11 @@ struct HomeView: View {
         return String(localized: "Starting motion tracking")
     }
 
+    /// Returns whether the idle ring can open the quick goal editor.
+    private var canEditGoal: Bool {
+        appState.sessionState == .idle && !isCountingDown && !isPreparingWorkout && !isStartingSession
+    }
+
     // MARK: - Unified Hero Ring State Mapping
 
     /// Builds the hero ring for the current state.
@@ -163,7 +170,7 @@ struct HomeView: View {
             ActiveWorkoutRing(appState: appState, settings: settings, diameter: diameter)
                 .transition(.identity)
         } else {
-            HeroRingView(
+            let ring = HeroRingView(
                 progress: isCountingDown ? countdownProgress : 1,
                 color: isCountingDown ? AppColors.accent : AppColors.textMuted,
                 centerText: countdownValue.map(String.init) ?? idleGoalValue,
@@ -174,7 +181,20 @@ struct HomeView: View {
                     String(format: String(localized: "%lld seconds remaining"), Int64($0))
                 } ?? goalText
             )
-            .transition(.identity)
+            if canEditGoal {
+                Button {
+                    showGoalEditor = true
+                } label: {
+                    ring
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(Text("Opens the goal editor."))
+                .transition(.identity)
+            } else {
+                ring
+                    .transition(.identity)
+            }
         }
     }
 
@@ -253,6 +273,9 @@ struct HomeView: View {
                     .presentationDragIndicator(.visible)
                     .presentationBackground(AppColors.cardSurface)
                     .presentationContentInteraction(.scrolls)
+            }
+            .sheet(isPresented: $showGoalEditor) {
+                GoalEditorSheet(settings: settings)
             }
             .sheet(isPresented: $showPaywall) {
                 PaywallView()

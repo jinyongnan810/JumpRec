@@ -223,7 +223,7 @@ struct SettingsView: View {
         settingsSection(title: String(localized: "Goal Settings")) {
             GoalTypePickerView(selection: $settings.goalType)
 
-            stepperRow
+            GoalStepperView(settings: settings)
                 .animation(.easeInOut, value: settings.goalType)
         }
     }
@@ -362,65 +362,6 @@ struct SettingsView: View {
         SettingsToggleRow(isOn: isOn, title: title, description: description)
     }
 
-    // MARK: - Stepper Row
-
-    /// Displays the stepper controls for the active goal type.
-    private var stepperRow: some View {
-        HStack(spacing: 32) {
-            Button {
-                adjustValue(by: -stepAmount)
-            } label: {
-                Image(systemName: "minus")
-                    .font(AppFonts.largeControlIcon)
-                    .foregroundStyle(AppColors.accent)
-                    .frame(width: 48, height: 48)
-            }
-            .appGlassButton(tint: AppColors.accent)
-            .buttonBorderShape(.circle)
-            .accessibilityLabel(decrementButtonAccessibilityLabel)
-            .accessibilityHint(stepperAccessibilityHint)
-
-            VStack(spacing: 4) {
-                Text(displayValue)
-                    .font(AppFonts.metricValueXLMonospaced)
-                    .foregroundStyle(AppColors.textPrimary)
-                    .contentTransition(.numericText())
-
-                Text(unitLabel)
-                    .font(AppFonts.bodySmall)
-                    .foregroundStyle(AppColors.textSecondary)
-            }
-            .frame(minWidth: 100)
-
-            Button {
-                adjustValue(by: stepAmount)
-            } label: {
-                Image(systemName: "plus")
-                    .font(AppFonts.largeControlIcon)
-                    .foregroundStyle(AppColors.accent)
-                    .frame(width: 48, height: 48)
-            }
-            .appGlassButton(tint: AppColors.accent)
-            .buttonBorderShape(.circle)
-            .accessibilityLabel(incrementButtonAccessibilityLabel)
-            .accessibilityHint(stepperAccessibilityHint)
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(goalValueAccessibilityLabel)
-        .accessibilityValue(goalValueAccessibilityValue)
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment:
-                adjustValue(by: stepAmount)
-            case .decrement:
-                adjustValue(by: -stepAmount)
-            @unknown default:
-                break
-            }
-        }
-    }
-
     // MARK: - Helpers
 
     /// Inverts the threshold adjustment so sliding right increases sensitivity.
@@ -452,108 +393,9 @@ struct SettingsView: View {
     private var thresholdAdjustmentAccessibilityValue: String {
         thresholdAdjustmentDisplayValue
     }
-
-    /// Returns the value currently shown in the editor.
-    private var displayValue: String {
-        if settings.goalType == .count {
-            settings.jumpCount.formatted()
-        } else {
-            "\(settings.jumpTime)"
-        }
-    }
-
-    /// Returns the unit label for the currently selected goal type.
-    private var unitLabel: String {
-        if settings.goalType == .time, settings.jumpTime == 1 {
-            return String(localized: "minute")
-        }
-        return settings.goalType == .count ? String(localized: "jumps") : String(localized: "minutes")
-    }
-
-    /// Returns the step size used when adjusting the current goal.
-    private var stepAmount: Int64 {
-        settings.goalType == .count ? 100 : 1
-    }
-
-    /// Names the editable goal value for VoiceOver adjustable gestures.
-    private var goalValueAccessibilityLabel: String {
-        settings.goalType == .count ? String(localized: "Jump count goal") : String(localized: "Jump time goal")
-    }
-
-    /// Formats the current goal value with its unit so VoiceOver announces the full setting.
-    private var goalValueAccessibilityValue: String {
-        if settings.goalType == .count {
-            return String(
-                format: String(localized: "%@ jumps"),
-                settings.jumpCount.formatted()
-            )
-        }
-        return String(
-            format: String(localized: "%lld minutes"),
-            settings.jumpTime
-        )
-    }
-
-    /// Explains that the circular buttons and adjustable gesture save changes immediately.
-    private var stepperAccessibilityHint: Text {
-        Text("Adjusts the goal value.")
-    }
-
-    /// Names the decrement button with the same unit the visible control is editing.
-    private var decrementButtonAccessibilityLabel: Text {
-        Text(settings.goalType == .count ? "Decrease jump count goal" : "Decrease jump time goal")
-    }
-
-    /// Names the increment button with the same unit the visible control is editing.
-    private var incrementButtonAccessibilityLabel: Text {
-        Text(settings.goalType == .count ? "Increase jump count goal" : "Increase jump time goal")
-    }
-
-    /// Increments or decrements the active goal value while respecting minimums.
-    private func adjustValue(by amount: Int64) {
-        withAnimation {
-            if settings.goalType == .count {
-                settings.jumpCount = max(100, settings.jumpCount + amount)
-            } else {
-                settings.jumpTime = max(1, settings.jumpTime + amount)
-            }
-        }
-    }
 }
 
 // MARK: - Settings Subviews
-
-/// Keeps selected goal labels readable while the accent changes.
-private struct GoalTypePickerView: View {
-    @Binding var selection: GoalType
-
-    var body: some View {
-        HStack(spacing: 4) {
-            goalButton("Jump Count", goalType: .count)
-            goalButton("Jump Time", goalType: .time)
-        }
-        .padding(4)
-        .background(AppColors.cardSurface, in: RoundedRectangle(cornerRadius: 12))
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text("Goal Type"))
-    }
-
-    private func goalButton(_ title: LocalizedStringKey, goalType: GoalType) -> some View {
-        Button {
-            selection = goalType
-        } label: {
-            Text(title)
-                .font(AppFonts.bodyLabelStrong)
-                .foregroundStyle(selection == goalType ? AppColors.accentForeground : AppColors.textSecondary)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
-                .background(selection == goalType ? AppColors.accent : .clear, in: RoundedRectangle(cornerRadius: 8))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selection == goalType ? .isSelected : [])
-    }
-}
 
 /// Renders a toggle setting row with an info mark icon that reveals explanatory copy inside a popover.
 private struct SettingsToggleRow: View {
