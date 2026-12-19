@@ -25,12 +25,6 @@ struct SettingsView: View {
     /// Feedback message displayed in restore alert.
     @State private var restoreAlertMessage = ""
 
-    /// Tracks the selected goal type while editing so the user can cancel by closing the sheet.
-    @State private var selectedType: GoalType = .count
-    /// Tracks the editable jump-count goal value.
-    @State private var countValue: Int64 = DefaultJumpCount
-    /// Tracks the editable time goal value in minutes.
-    @State private var timeValue: Int64 = DefaultJumpTime
     /// Controls local popover presentation for detector sensitivity explanation.
     @State private var isShowingSensitivityExplanation = false
     /// Reveals the sheet controls in the same order that the user reads and interacts with them.
@@ -95,10 +89,9 @@ struct SettingsView: View {
             .safeAreaInset(edge: .bottom) {
                 // Floating confirmation button pinned to bottom edge, matching SessionCompleteView floating layout.
                 Button {
-                    applyGoal()
                     dismiss()
                 } label: {
-                    Text("Confirm")
+                    Text("Done")
                         .font(AppFonts.primaryButtonLabel)
                         .foregroundStyle(AppColors.accentForeground)
                         .frame(maxWidth: .infinity)
@@ -123,11 +116,6 @@ struct SettingsView: View {
             Button(String(localized: "OK"), role: .cancel) {}
         } message: {
             Text(restoreAlertMessage)
-        }
-        .onAppear {
-            selectedType = settings.goalType
-            countValue = settings.jumpCount
-            timeValue = settings.jumpTime
         }
         .task {
             // Defer the reveal until the persisted values have populated the editing controls.
@@ -233,10 +221,10 @@ struct SettingsView: View {
     /// Groups goal controls so this sheet can grow into a broader settings surface without mixing concerns.
     private var goalSettingsSection: some View {
         settingsSection(title: String(localized: "Goal Settings")) {
-            GoalTypePickerView(selection: $selectedType)
+            GoalTypePickerView(selection: $settings.goalType)
 
             stepperRow
-                .animation(.easeInOut, value: selectedType)
+                .animation(.easeInOut, value: settings.goalType)
         }
     }
 
@@ -467,79 +455,69 @@ struct SettingsView: View {
 
     /// Returns the value currently shown in the editor.
     private var displayValue: String {
-        if selectedType == .count {
-            countValue.formatted()
+        if settings.goalType == .count {
+            settings.jumpCount.formatted()
         } else {
-            "\(timeValue)"
+            "\(settings.jumpTime)"
         }
     }
 
     /// Returns the unit label for the currently selected goal type.
     private var unitLabel: String {
-        if selectedType == .time, timeValue == 1 {
+        if settings.goalType == .time, settings.jumpTime == 1 {
             return String(localized: "minute")
         }
-        return selectedType == .count ? String(localized: "jumps") : String(localized: "minutes")
+        return settings.goalType == .count ? String(localized: "jumps") : String(localized: "minutes")
     }
 
     /// Returns the step size used when adjusting the current goal.
     private var stepAmount: Int64 {
-        selectedType == .count ? 100 : 1
+        settings.goalType == .count ? 100 : 1
     }
 
     /// Names the editable goal value for VoiceOver adjustable gestures.
     private var goalValueAccessibilityLabel: String {
-        selectedType == .count ? String(localized: "Jump count goal") : String(localized: "Jump time goal")
+        settings.goalType == .count ? String(localized: "Jump count goal") : String(localized: "Jump time goal")
     }
 
-    /// Formats the current staged value with its unit so VoiceOver announces the full setting.
+    /// Formats the current goal value with its unit so VoiceOver announces the full setting.
     private var goalValueAccessibilityValue: String {
-        if selectedType == .count {
+        if settings.goalType == .count {
             return String(
                 format: String(localized: "%@ jumps"),
-                countValue.formatted()
+                settings.jumpCount.formatted()
             )
         }
         return String(
             format: String(localized: "%lld minutes"),
-            timeValue
+            settings.jumpTime
         )
     }
 
-    /// Explains that the circular buttons and adjustable gesture change the staged goal before confirmation.
+    /// Explains that the circular buttons and adjustable gesture save changes immediately.
     private var stepperAccessibilityHint: Text {
-        Text("Adjusts the goal value before you confirm settings.")
+        Text("Adjusts the goal value.")
     }
 
     /// Names the decrement button with the same unit the visible control is editing.
     private var decrementButtonAccessibilityLabel: Text {
-        Text(selectedType == .count ? "Decrease jump count goal" : "Decrease jump time goal")
+        Text(settings.goalType == .count ? "Decrease jump count goal" : "Decrease jump time goal")
     }
 
     /// Names the increment button with the same unit the visible control is editing.
     private var incrementButtonAccessibilityLabel: Text {
-        Text(selectedType == .count ? "Increase jump count goal" : "Increase jump time goal")
+        Text(settings.goalType == .count ? "Increase jump count goal" : "Increase jump time goal")
     }
 
     /// Increments or decrements the active goal value while respecting minimums.
     private func adjustValue(by amount: Int64) {
         withAnimation {
-            if selectedType == .count {
-                countValue = max(100, countValue + amount)
+            if settings.goalType == .count {
+                settings.jumpCount = max(100, settings.jumpCount + amount)
             } else {
-                timeValue = max(1, timeValue + amount)
+                settings.jumpTime = max(1, settings.jumpTime + amount)
             }
         }
-    }
-
-    /// Writes the edited goal values back to persisted settings.
-    private func applyGoal() {
-        if selectedType == .count {
-            settings.jumpCount = countValue
-        } else {
-            settings.jumpTime = timeValue
-        }
-        settings.goalType = selectedType
     }
 }
 
