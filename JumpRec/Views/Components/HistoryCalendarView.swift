@@ -15,10 +15,16 @@ struct HistoryCalendarView: View {
     let sessionDays: Set<Int>
     /// Maps day numbers to total jump counts.
     let jumpsByDay: [Int: Int]
+    /// The currently selected day number for filtering, if any.
+    var selectedDay: Int?
+    /// Called when a day with sessions is tapped or deselected.
+    var onSelectDay: ((Int?) -> Void)?
     /// Moves the calendar to the previous month.
     let onPreviousMonth: () -> Void
     /// Moves the calendar to the next month.
     let onNextMonth: () -> Void
+    /// Jumps back to the current month when browsing a different month.
+    var onJumpToToday: (() -> Void)?
 
     /// Provides the calendar used for date calculations.
     private var calendar: Calendar { Calendar.current }
@@ -51,6 +57,11 @@ struct HistoryCalendarView: View {
             return nowComps.day
         }
         return nil
+    }
+
+    /// Whether the calendar is showing a month other than the current month.
+    private var isViewingOtherMonth: Bool {
+        todayDay == nil
     }
 
     /// Whether a given day is in the future
@@ -86,9 +97,21 @@ struct HistoryCalendarView: View {
 
                 Spacer()
 
-                Text(monthTitle)
-                    .font(AppFonts.cardTitle)
-                    .foregroundStyle(AppColors.textPrimary)
+                VStack(spacing: 2) {
+                    Text(monthTitle)
+                        .font(AppFonts.cardTitle)
+                        .foregroundStyle(AppColors.textPrimary)
+
+                    if isViewingOtherMonth, let onJumpToToday {
+                        Button(action: onJumpToToday) {
+                            Text("Today")
+                                .font(AppFonts.bodySmall)
+                                .foregroundStyle(AppColors.accent)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(Text("Returns to the current month."))
+                    }
+                }
 
                 Spacer()
 
@@ -127,12 +150,17 @@ struct HistoryCalendarView: View {
                             let day = cellIndex - offset + 1
 
                             if day >= 1, day <= daysInMonth {
+                                let hasSession = sessionDays.contains(day)
                                 HistoryCalendarDayCellView(
                                     day: day,
-                                    hasSession: sessionDays.contains(day),
+                                    hasSession: hasSession,
                                     jumpCount: jumpsByDay[day],
                                     isToday: todayDay == day,
-                                    isFuture: isFutureDay(day)
+                                    isFuture: isFutureDay(day),
+                                    isSelected: selectedDay == day,
+                                    onTap: hasSession && onSelectDay != nil ? {
+                                        onSelectDay?(selectedDay == day ? nil : day)
+                                    } : nil
                                 )
                                 .frame(maxWidth: .infinity)
                             } else {
@@ -199,12 +227,16 @@ private struct HistoryCalendarDayCellView: View {
     let isToday: Bool
     /// Indicates whether the day is in the future.
     let isFuture: Bool
+    /// Indicates whether the day is currently filtering the session list.
+    var isSelected = false
+    /// Invoked when the user taps a day with recorded sessions.
+    var onTap: (() -> Void)?
 
     // MARK: - View
 
     /// Renders the calendar day cell.
     var body: some View {
-        VStack(spacing: 2) {
+        let content = VStack(spacing: 2) {
             ZStack {
                 if hasSession, !isToday {
                     Circle()
@@ -220,6 +252,12 @@ private struct HistoryCalendarDayCellView: View {
                         )
                 }
 
+                if isSelected {
+                    Circle()
+                        .stroke(AppColors.textPrimary, lineWidth: 2.5)
+                        .frame(width: 42, height: 42)
+                }
+
                 Text("\(day)")
                     .font(AppFonts.calendarDay(weight: dayFontWeight))
                     .foregroundStyle(dayColor)
@@ -233,9 +271,24 @@ private struct HistoryCalendarDayCellView: View {
             }
         }
         .frame(height: 48)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityLabel)
-        .accessibilityValue(accessibilityValue)
+        .contentShape(Rectangle())
+
+        if let onTap {
+            Button(action: onTap) {
+                content
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(accessibilityLabel)
+            .accessibilityValue(accessibilityValue)
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+            .accessibilityHint(Text(isSelected ? "Shows all workouts this month." : "Filters workouts to this day."))
+        } else {
+            content
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(accessibilityLabel)
+                .accessibilityValue(accessibilityValue)
+        }
     }
 
     // MARK: - Formatting
@@ -306,6 +359,7 @@ private struct HistoryCalendarDayCellView: View {
 /// Interactive calendar preview with month navigation and sample jump counts.
 private struct HistoryCalendarInteractivePreview: View {
     @State private var displayedMonth = Date()
+    @State private var selectedDay: Int?
 
     /// The calendar used for date calculations.
     private var calendar: Calendar { Calendar.current }
@@ -349,11 +403,19 @@ private struct HistoryCalendarInteractivePreview: View {
             displayedMonth: displayedMonth,
             sessionDays: sampleSessionDays,
             jumpsByDay: sampleJumpsByDay,
+            selectedDay: selectedDay,
+            onSelectDay: { selectedDay = $0 },
             onPreviousMonth: {
+                selectedDay = nil
                 changeMonth(by: -1)
             },
             onNextMonth: {
+                selectedDay = nil
                 changeMonth(by: 1)
+            },
+            onJumpToToday: {
+                selectedDay = nil
+                displayedMonth = Date()
             }
         )
         .padding()

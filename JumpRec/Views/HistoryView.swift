@@ -110,6 +110,9 @@ struct HistoryView: View {
                                     onNextMonth: {
                                         displayedMonth = calendar.date(byAdding: .month, value: 1, to: displayedMonth) ?? displayedMonth
                                     },
+                                    onJumpToToday: {
+                                        displayedMonth = Date()
+                                    },
                                     onDeleteSessions: promptDeleteSessions,
                                     onRefresh: {
                                         await dataStore.manualSyncCheck()
@@ -377,6 +380,8 @@ private struct MonthSessionsList: View {
 
     /// Replays the summary and row entrance sequence when the displayed month changes.
     @State private var hasAppeared = false
+    /// Filters the workout list to a single day when tapped in the calendar.
+    @State private var selectedDay: Int?
 
     let displayedMonth: Date
     let monthRange: DateInterval
@@ -385,6 +390,7 @@ private struct MonthSessionsList: View {
     let showsSelection: Bool
     let onPreviousMonth: () -> Void
     let onNextMonth: () -> Void
+    let onJumpToToday: () -> Void
     let onDeleteSessions: ([JumpSession]) -> Void
     let onRefresh: () async -> Void
 
@@ -398,6 +404,7 @@ private struct MonthSessionsList: View {
         showsSelection: Bool,
         onPreviousMonth: @escaping () -> Void,
         onNextMonth: @escaping () -> Void,
+        onJumpToToday: @escaping () -> Void,
         onDeleteSessions: @escaping ([JumpSession]) -> Void,
         onRefresh: @escaping () async -> Void
     ) {
@@ -408,6 +415,7 @@ private struct MonthSessionsList: View {
         self.showsSelection = showsSelection
         self.onPreviousMonth = onPreviousMonth
         self.onNextMonth = onNextMonth
+        self.onJumpToToday = onJumpToToday
         self.onDeleteSessions = onDeleteSessions
         self.onRefresh = onRefresh
 
@@ -446,6 +454,21 @@ private struct MonthSessionsList: View {
         }
     }
 
+    /// Sessions matching the active day filter, or all sessions in the month when no day is selected.
+    private var displayedSessions: [JumpSession] {
+        guard let selectedDay else { return sessions }
+        return sessions.filter { calendar.component(.day, from: $0.startedAt) == selectedDay }
+    }
+
+    /// Formatted heading for the filtered day, if one is selected.
+    private var selectedDayHeaderText: String? {
+        guard let selectedDay else { return nil }
+        var comps = calendar.dateComponents([.year, .month], from: displayedMonth)
+        comps.day = selectedDay
+        guard let date = calendar.date(from: comps) else { return nil }
+        return date.formatted(.dateTime.month(.abbreviated).day())
+    }
+
     var body: some View {
         List {
             Section {
@@ -453,8 +476,15 @@ private struct MonthSessionsList: View {
                     displayedMonth: displayedMonth,
                     sessionDays: sessionDays,
                     jumpsByDay: jumpsByDay,
+                    selectedDay: selectedDay,
+                    onSelectDay: { day in
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            selectedDay = day
+                        }
+                    },
                     onPreviousMonth: onPreviousMonth,
-                    onNextMonth: onNextMonth
+                    onNextMonth: onNextMonth,
+                    onJumpToToday: onJumpToToday
                 )
                 .listRowSeparator(.hidden)
                 .staggeredAppearance(isVisible: hasCalendarAppeared, index: 0)
@@ -473,8 +503,8 @@ private struct MonthSessionsList: View {
             }
 
             Section {
-                if sessions.isEmpty {
-                    Text("No workouts in this month.")
+                if displayedSessions.isEmpty {
+                    Text(selectedDay == nil ? String(localized: "No workouts in this month.") : String(localized: "No workouts on this day."))
                         .font(AppFonts.bodyRegular)
                         .foregroundStyle(AppColors.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .center)
@@ -484,7 +514,7 @@ private struct MonthSessionsList: View {
                         .listRowBackground(Color.clear)
                         .staggeredAppearance(isVisible: hasAppeared, index: 2)
                 } else {
-                    ForEach(Array(sessions.enumerated()), id: \.element.id) { index, session in
+                    ForEach(Array(displayedSessions.enumerated()), id: \.element.id) { index, session in
                         Button {
                             selectedSession = session
                         } label: {
@@ -500,12 +530,27 @@ private struct MonthSessionsList: View {
                     .onDelete(perform: deleteSessions)
                 }
             } header: {
-                Text("WORKOUTS THIS MONTH")
-                    .font(AppFonts.badgeLabel)
-                    .tracking(2)
-                    .foregroundStyle(AppColors.textMuted)
-                    .textCase(nil)
-                    .padding(.horizontal, 24)
+                HStack {
+                    Text(selectedDayHeaderText ?? String(localized: "WORKOUTS THIS MONTH"))
+                        .font(AppFonts.badgeLabel)
+                        .tracking(2)
+                        .foregroundStyle(AppColors.textMuted)
+                        .textCase(nil)
+
+                    Spacer()
+
+                    if selectedDay != nil {
+                        Button("Show all") {
+                            withAnimation(.easeInOut(duration: 0.2)) {
+                                selectedDay = nil
+                            }
+                        }
+                        .font(AppFonts.bodySmall)
+                        .foregroundStyle(AppColors.accent)
+                        .textCase(nil)
+                    }
+                }
+                .padding(.horizontal, 24)
             }
         }
         .listStyle(.plain)
@@ -520,7 +565,8 @@ private struct MonthSessionsList: View {
             hasCalendarAppeared = true
         }
         .task(id: displayedMonth) {
-            // Reset without animation, then render the new query results before revealing them.
+            // Reset filter and entrance so new month results reveal cleanly.
+            selectedDay = nil
             hasAppeared = false
             await Task.yield()
             hasAppeared = true
@@ -528,7 +574,7 @@ private struct MonthSessionsList: View {
     }
 
     private func deleteSessions(at offsets: IndexSet) {
-        onDeleteSessions(offsets.map { sessions[$0] })
+        onDeleteSessions(offsets.map { displayedSessions[$0] })
     }
 
     private func formatCount(_ value: Int) -> String {
