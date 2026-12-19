@@ -25,9 +25,11 @@ import Foundation
         func startOrUpdate(
             startedAt: Date,
             goalSummary: String,
+            goalProgress: Double? = nil,
             jumpCount: Int,
             caloriesBurned: Double,
             averageRate: Int,
+            heartRate: Int? = nil,
             sourceLabel: String
         ) async {
             guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
@@ -42,7 +44,9 @@ import Foundation
                     caloriesBurned: Int(caloriesBurned.rounded()),
                     averageRate: averageRate,
                     sourceLabel: sourceLabel,
-                    goalSummary: goalSummary
+                    goalSummary: goalSummary,
+                    goalProgress: goalProgress,
+                    heartRate: heartRate
                 ),
                 staleDate: Date().addingTimeInterval(120),
                 relevanceScore: 100
@@ -69,9 +73,11 @@ import Foundation
         func end(
             startedAt _: Date?,
             goalSummary: String,
+            goalProgress: Double? = nil,
             jumpCount: Int,
             caloriesBurned: Double,
             averageRate: Int,
+            heartRate: Int? = nil,
             sourceLabel: String,
             endedAt: Date
         ) async {
@@ -84,7 +90,9 @@ import Foundation
                     averageRate: averageRate,
                     sourceLabel: sourceLabel,
                     endedAt: endedAt,
-                    goalSummary: goalSummary
+                    goalSummary: goalSummary,
+                    goalProgress: goalProgress,
+                    heartRate: heartRate
                 ),
                 staleDate: nil,
                 relevanceScore: 100
@@ -126,9 +134,11 @@ import Foundation
         func startOrUpdate(
             startedAt _: Date,
             goalSummary _: String,
+            goalProgress _: Double? = nil,
             jumpCount _: Int,
             caloriesBurned _: Double,
             averageRate _: Int,
+            heartRate _: Int? = nil,
             sourceLabel _: String
         ) async {}
 
@@ -136,9 +146,11 @@ import Foundation
         func end(
             startedAt _: Date?,
             goalSummary _: String,
+            goalProgress _: Double? = nil,
             jumpCount _: Int,
             caloriesBurned _: Double,
             averageRate _: Int,
+            heartRate _: Int? = nil,
             sourceLabel _: String,
             endedAt _: Date
         ) async {}

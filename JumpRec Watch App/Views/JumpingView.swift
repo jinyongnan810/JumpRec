@@ -51,6 +51,15 @@ struct JumpingView: View {
                     .accessibilityLabel(Text("Jumps"))
                     .accessibilityValue(Text(appState.jumpCount.formatted()))
 
+                WatchGoalProgressBar(
+                    goalType: appState.goalType,
+                    goal: appState.goal,
+                    jumpCount: appState.jumpCount,
+                    startTime: appState.startTime,
+                    isLuminanceReduced: isLuminanceReduced
+                )
+                .padding(.top, 2)
+
                 Spacer()
 
                 HStack {
@@ -122,6 +131,45 @@ struct JumpingView: View {
                 }
             }
         }
+    }
+}
+
+/// Displays a slim goal progress bar beneath the live jump count on Apple Watch.
+private struct WatchGoalProgressBar: View {
+    let goalType: GoalType
+    let goal: Int
+    let jumpCount: Int
+    let startTime: Date?
+    let isLuminanceReduced: Bool
+
+    var body: some View {
+        if goal > 0 {
+            if goalType == .time, let startTime {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    bar(progress: min(1, max(0, context.date.timeIntervalSince(startTime) / Double(goal))))
+                }
+            } else {
+                bar(progress: min(1, max(0, Double(jumpCount) / Double(goal))))
+            }
+        }
+    }
+
+    private func bar(progress: Double) -> some View {
+        GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(AppColors.cardSurface)
+                Capsule()
+                    .fill(isLuminanceReduced ? AppColors.textSecondary : AppColors.accent)
+                    .frame(width: geometry.size.width * progress)
+            }
+        }
+        .frame(height: 4)
+        .padding(.horizontal, 12)
+        .animation(.easeOut(duration: 0.25), value: progress)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Goal progress"))
+        .accessibilityValue(Text("\(Int((progress * 100).rounded()))%"))
     }
 }
 

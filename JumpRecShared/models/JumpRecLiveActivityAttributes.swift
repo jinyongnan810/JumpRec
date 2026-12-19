@@ -23,6 +23,10 @@ import Foundation
             public var averageRate: Int
             /// The short label for the active motion source.
             public var sourceLabel: String
+            /// Normalized goal completion in `0...1` when available.
+            public var goalProgress: Double?
+            /// Latest heart rate in beats per minute when available.
+            public var heartRate: Int?
             /// The timestamp when the session ended, if available.
             public var endedAt: Date?
 
@@ -33,13 +37,17 @@ import Foundation
                 averageRate: Int,
                 sourceLabel: String,
                 endedAt: Date? = nil,
-                goalSummary: String? = nil
+                goalSummary: String? = nil,
+                goalProgress: Double? = nil,
+                heartRate: Int? = nil
             ) {
                 self.goalSummary = goalSummary
                 self.jumpCount = jumpCount
                 self.caloriesBurned = caloriesBurned
                 self.averageRate = averageRate
                 self.sourceLabel = sourceLabel
+                self.goalProgress = goalProgress
+                self.heartRate = heartRate
                 self.endedAt = endedAt
             }
         }

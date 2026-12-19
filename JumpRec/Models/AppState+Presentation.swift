@@ -239,9 +239,11 @@ extension JumpRecState {
             // Capture final metrics before suspension so reset cannot alter the completed session.
             let startedAt = startTime
             let goalSummary = liveActivityGoalSummary
+            let goalProgress = liveActivityGoalProgress(referenceDate: endedAt)
             let finalJumpCount = jumpCount
             let finalCaloriesBurned = caloriesBurned
             let finalAverageRate = averageRate
+            let finalHeartRate = heartRate
             let finalSourceLabel = liveActivitySourceLabel
 
             liveActivitySyncTask = Task { [liveActivityManager] in
@@ -249,9 +251,11 @@ extension JumpRecState {
                 await liveActivityManager.end(
                     startedAt: startedAt,
                     goalSummary: goalSummary,
+                    goalProgress: goalProgress,
                     jumpCount: finalJumpCount,
                     caloriesBurned: finalCaloriesBurned,
                     averageRate: finalAverageRate,
+                    heartRate: finalHeartRate,
                     sourceLabel: finalSourceLabel,
                     endedAt: endedAt
                 )
@@ -263,9 +267,11 @@ extension JumpRecState {
 
         // Snapshot metrics before waiting to avoid reading values from a later session.
         let goalSummary = liveActivityGoalSummary
+        let goalProgress = liveActivityGoalProgress(referenceDate: Date())
         let latestJumpCount = jumpCount
         let latestCaloriesBurned = caloriesBurned
         let latestAverageRate = averageRate
+        let latestHeartRate = heartRate
         let latestSourceLabel = liveActivitySourceLabel
 
         liveActivitySyncTask = Task { [liveActivityManager] in
@@ -275,9 +281,11 @@ extension JumpRecState {
             await liveActivityManager.startOrUpdate(
                 startedAt: startedAt,
                 goalSummary: goalSummary,
+                goalProgress: goalProgress,
                 jumpCount: latestJumpCount,
                 caloriesBurned: latestCaloriesBurned,
                 averageRate: latestAverageRate,
+                heartRate: latestHeartRate,
                 sourceLabel: latestSourceLabel
             )
         }
@@ -308,6 +316,21 @@ extension JumpRecState {
             format: String(localized: "%lld min"),
             goalValue
         )
+    }
+
+    /// Computes normalized goal progress (`0...1`) for the live activity progress bar.
+    private func liveActivityGoalProgress(referenceDate: Date) -> Double? {
+        guard let goalType = sessionGoalType, let goalValue = sessionGoalValue, goalValue > 0 else {
+            return nil
+        }
+
+        if goalType == .count {
+            return min(1, max(0, Double(jumpCount) / Double(goalValue)))
+        }
+
+        guard let startTime else { return nil }
+        let elapsed = max(0, referenceDate.timeIntervalSince(startTime))
+        return min(1, elapsed / (Double(goalValue) * 60))
     }
 
     /// Returns the source label shown in the live activity.

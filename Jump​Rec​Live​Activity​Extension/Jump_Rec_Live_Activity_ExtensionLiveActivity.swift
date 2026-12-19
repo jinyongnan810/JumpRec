@@ -48,11 +48,23 @@ struct JumpRecLiveActivityWidget: Widget {
                             .font(AppFonts.liveActivityCaption)
                             .foregroundStyle(.secondary)
 
+                        if let goalProgress = context.state.goalProgress {
+                            ProgressView(value: min(1, max(0, goalProgress)))
+                                .tint(AppColors.accent)
+                                .accessibilityLabel(Text("Goal progress"))
+                        }
+
                         HStack(spacing: 16) {
                             metricView(
                                 title: String(localized: "Calories"),
                                 value: "\(context.state.caloriesBurned)"
                             )
+                            if let heartRate = context.state.heartRate, heartRate > 0 {
+                                metricView(
+                                    title: String(localized: "HR"),
+                                    value: "\(heartRate)"
+                                )
+                            }
                             metricView(
                                 title: String(localized: "Source"),
                                 value: localizedSourceLabel(for: context.state.sourceLabel)
@@ -138,10 +150,19 @@ private struct JumpRecLiveActivityView: View {
                 }
             }
 
-            HStack(spacing: 12) {
+            if let goalProgress = context.state.goalProgress {
+                ProgressView(value: min(1, max(0, goalProgress)))
+                    .tint(AppColors.accent)
+                    .accessibilityLabel(Text("Goal progress"))
+            }
+
+            HStack(spacing: 10) {
                 statCard(title: String(localized: "Jumps"), value: "\(context.state.jumpCount)")
                 statCard(title: String(localized: "Calories"), value: "\(context.state.caloriesBurned)")
                 statCard(title: String(localized: "Rate"), value: localizedRateText(context.state.averageRate))
+                if let heartRate = context.state.heartRate, heartRate > 0 {
+                    statCard(title: String(localized: "HR"), value: "\(heartRate)")
+                }
             }
         }
         .padding(.vertical, 12)
