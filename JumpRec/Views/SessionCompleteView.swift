@@ -147,7 +147,8 @@ struct SessionCompleteView: View {
                     averageHeartRate: summary.formattedAverageHeartRate(),
                     peakHeartRate: summary.formattedPeakHeartRate(),
                     rateSamples: samples,
-                    achievedRecordKinds: achievedRecordKinds
+                    achievedRecordKinds: achievedRecordKinds,
+                    isBreakdownCollapsible: true
                 )
                 .staggeredAppearance(isVisible: hasContentAppeared, index: 2)
             }
