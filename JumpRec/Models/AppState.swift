@@ -72,6 +72,10 @@ final class JumpRecState: NSObject, @unchecked Sendable {
     var sessionShouldSpeakJumpCountAnnouncements = true
     /// Enables spoken minute cues without affecting goal completion or haptics.
     var sessionShouldSpeakJumpTimeAnnouncements = true
+    /// Number of jumps between spoken count announcements for the active session.
+    var sessionJumpCountAnnouncementInterval = DefaultJumpCountAnnouncementInterval
+    /// Number of minutes between spoken time announcements for the active session.
+    var sessionJumpTimeAnnouncementInterval = DefaultJumpTimeAnnouncementInterval
     /// Stores the saved session shown on the completion screen.
     var completedSession: JumpSession?
     /// Stores personal record kinds newly achieved by the completed session.

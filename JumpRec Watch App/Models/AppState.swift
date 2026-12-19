@@ -30,6 +30,8 @@ class JumpRecState: NSObject, @unchecked Sendable {
         let goalCount: Int
         let shouldSpeakJumpCountAnnouncements: Bool
         let shouldSpeakJumpTimeAnnouncements: Bool
+        let jumpCountAnnouncementInterval: Int
+        let jumpTimeAnnouncementInterval: Int
         let jumpDetectorThresholdAdjustmentPercentage: Double
         let isQuotaExceeded: Bool
     }
@@ -88,6 +90,10 @@ class JumpRecState: NSObject, @unchecked Sendable {
     var sessionShouldSpeakJumpCountAnnouncements = true
     /// Enables spoken minute cues without affecting time-goal completion.
     var sessionShouldSpeakJumpTimeAnnouncements = true
+    /// Number of jumps between spoken count announcements for the active session.
+    var sessionJumpCountAnnouncementInterval = DefaultJumpCountAnnouncementInterval
+    /// Number of minutes between spoken time announcements for the active session.
+    var sessionJumpTimeAnnouncementInterval = DefaultJumpTimeAnnouncementInterval
     /// Returns the finished session duration formatted as `mm:ss`.
     var totalTime: String {
         guard let startTime, let endTime else { return "00:00" }
@@ -176,6 +182,10 @@ class JumpRecState: NSObject, @unchecked Sendable {
         let jumpTime = storedJumpTime == 0 ? DefaultJumpTime : storedJumpTime
         let shouldSpeakJumpCountAnnouncements = store.object(forKey: "shouldSpeakJumpCountAnnouncements") as? Bool ?? true
         let shouldSpeakJumpTimeAnnouncements = store.object(forKey: "shouldSpeakJumpTimeAnnouncements") as? Bool ?? true
+        let jumpCountAnnouncementInterval = (store.object(forKey: "jumpCountAnnouncementInterval") as? NSNumber)?.intValue
+            ?? DefaultJumpCountAnnouncementInterval
+        let jumpTimeAnnouncementInterval = (store.object(forKey: "jumpTimeAnnouncementInterval") as? NSNumber)?.intValue
+            ?? DefaultJumpTimeAnnouncementInterval
         let thresholdAdjustmentPercentage = (store.object(forKey: "jumpDetectorThresholdAdjustmentPercentage") as? NSNumber)?.doubleValue
             ?? DefaultJumpDetectorThresholdAdjustmentPercentage
         let hasUnlockedUnlimitedWorkouts = store.bool(forKey: "hasUnlockedUnlimitedWorkouts")
@@ -187,6 +197,8 @@ class JumpRecState: NSObject, @unchecked Sendable {
             goalCount: Int(goalType == .count ? jumpCount : jumpTime),
             shouldSpeakJumpCountAnnouncements: shouldSpeakJumpCountAnnouncements,
             shouldSpeakJumpTimeAnnouncements: shouldSpeakJumpTimeAnnouncements,
+            jumpCountAnnouncementInterval: JumpRecSettings.normalizedJumpCountAnnouncementInterval(jumpCountAnnouncementInterval),
+            jumpTimeAnnouncementInterval: JumpRecSettings.normalizedJumpTimeAnnouncementInterval(jumpTimeAnnouncementInterval),
             jumpDetectorThresholdAdjustmentPercentage: JumpRecSettings.clampedJumpDetectorThresholdAdjustmentPercentage(
                 thresholdAdjustmentPercentage
             ),
@@ -202,6 +214,8 @@ class JumpRecState: NSObject, @unchecked Sendable {
             goalCount: settings.goalCount,
             shouldSpeakJumpCountAnnouncements: settings.shouldSpeakJumpCountAnnouncements,
             shouldSpeakJumpTimeAnnouncements: settings.shouldSpeakJumpTimeAnnouncements,
+            jumpCountAnnouncementInterval: settings.jumpCountAnnouncementInterval,
+            jumpTimeAnnouncementInterval: settings.jumpTimeAnnouncementInterval,
             jumpDetectorThresholdAdjustmentPercentage: settings.jumpDetectorThresholdAdjustmentPercentage
         )
     }

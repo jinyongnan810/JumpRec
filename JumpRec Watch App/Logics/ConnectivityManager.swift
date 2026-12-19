@@ -257,6 +257,10 @@ final class ConnectivityManager: NSObject, WCSessionDelegate {
 
         let shouldSpeakJumpCountAnnouncements = payload["shouldSpeakJumpCountAnnouncements"] as? Bool ?? true
         let shouldSpeakJumpTimeAnnouncements = payload["shouldSpeakJumpTimeAnnouncements"] as? Bool ?? true
+        let jumpCountAnnouncementInterval = (payload["jumpCountAnnouncementInterval"] as? NSNumber)?.intValue
+            ?? DefaultJumpCountAnnouncementInterval
+        let jumpTimeAnnouncementInterval = (payload["jumpTimeAnnouncementInterval"] as? NSNumber)?.intValue
+            ?? DefaultJumpTimeAnnouncementInterval
         let jumpDetectorThresholdAdjustmentPercentage = (payload["jumpDetectorThresholdAdjustmentPercentage"] as? NSNumber)?.doubleValue
             ?? 0.0
         let hasUnlockedUnlimitedWorkouts = parseBool(payload["hasUnlockedUnlimitedWorkouts"])
@@ -275,6 +279,8 @@ final class ConnectivityManager: NSObject, WCSessionDelegate {
                 jumpTime: jumpTime,
                 shouldSpeakJumpCountAnnouncements: shouldSpeakJumpCountAnnouncements,
                 shouldSpeakJumpTimeAnnouncements: shouldSpeakJumpTimeAnnouncements,
+                jumpCountAnnouncementInterval: jumpCountAnnouncementInterval,
+                jumpTimeAnnouncementInterval: jumpTimeAnnouncementInterval,
                 jumpDetectorThresholdAdjustmentPercentage: jumpDetectorThresholdAdjustmentPercentage,
                 hasUnlockedUnlimitedWorkouts: hasUnlockedUnlimitedWorkouts,
                 qualifiedWorkoutCount: qualifiedWorkoutCount,
@@ -324,6 +330,8 @@ final class ConnectivityManager: NSObject, WCSessionDelegate {
         jumpTime: Int,
         shouldSpeakJumpCountAnnouncements: Bool,
         shouldSpeakJumpTimeAnnouncements: Bool,
+        jumpCountAnnouncementInterval: Int,
+        jumpTimeAnnouncementInterval: Int,
         jumpDetectorThresholdAdjustmentPercentage: Double,
         hasUnlockedUnlimitedWorkouts: Bool?,
         qualifiedWorkoutCount: Int?,
@@ -334,6 +342,8 @@ final class ConnectivityManager: NSObject, WCSessionDelegate {
         settingsStore.set(Int64(jumpTime), forKey: "jumpTime")
         settingsStore.set(shouldSpeakJumpCountAnnouncements, forKey: "shouldSpeakJumpCountAnnouncements")
         settingsStore.set(shouldSpeakJumpTimeAnnouncements, forKey: "shouldSpeakJumpTimeAnnouncements")
+        settingsStore.set(Int64(JumpRecSettings.normalizedJumpCountAnnouncementInterval(jumpCountAnnouncementInterval)), forKey: "jumpCountAnnouncementInterval")
+        settingsStore.set(Int64(JumpRecSettings.normalizedJumpTimeAnnouncementInterval(jumpTimeAnnouncementInterval)), forKey: "jumpTimeAnnouncementInterval")
         settingsStore.set(
             JumpRecSettings.clampedJumpDetectorThresholdAdjustmentPercentage(jumpDetectorThresholdAdjustmentPercentage),
             forKey: "jumpDetectorThresholdAdjustmentPercentage"

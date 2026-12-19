@@ -127,6 +127,12 @@ struct ContentView: View {
         .onChange(of: settings.shouldSpeakJumpTimeAnnouncements) { _, _ in
             applySettingsChange()
         }
+        .onChange(of: settings.jumpCountAnnouncementInterval) { _, _ in
+            applySettingsChange()
+        }
+        .onChange(of: settings.jumpTimeAnnouncementInterval) { _, _ in
+            applySettingsChange()
+        }
         .onChange(of: settings.jumpDetectorThresholdAdjustmentPercentage) { _, _ in
             applySettingsChange()
         }
@@ -168,6 +174,8 @@ struct ContentView: View {
             goalValue: settings.goalCount,
             shouldSpeakJumpCountAnnouncements: settings.shouldSpeakJumpCountAnnouncements,
             shouldSpeakJumpTimeAnnouncements: settings.shouldSpeakJumpTimeAnnouncements,
+            jumpCountAnnouncementInterval: settings.jumpCountAnnouncementInterval,
+            jumpTimeAnnouncementInterval: settings.jumpTimeAnnouncementInterval,
             jumpDetectorThresholdAdjustmentPercentage: settings.jumpDetectorThresholdAdjustmentPercentage
         )
         syncSettingsToWatch()
@@ -191,6 +199,8 @@ struct ContentView: View {
             jumpTime: settings.jumpTime,
             shouldSpeakJumpCountAnnouncements: settings.shouldSpeakJumpCountAnnouncements,
             shouldSpeakJumpTimeAnnouncements: settings.shouldSpeakJumpTimeAnnouncements,
+            jumpCountAnnouncementInterval: settings.jumpCountAnnouncementInterval,
+            jumpTimeAnnouncementInterval: settings.jumpTimeAnnouncementInterval,
             jumpDetectorThresholdAdjustmentPercentage: settings.jumpDetectorThresholdAdjustmentPercentage,
             hasUnlockedUnlimitedWorkouts: purchaseManager.hasUnlockedUnlimitedWorkouts,
             qualifiedWorkoutCount: settings.qualifiedWorkoutCount
@@ -232,6 +242,8 @@ struct ContentView: View {
             preferLocalHeadphonesOverWatch: settings.preferHeadphonesForIPhoneSessions && appState.canAttemptHeadphoneStart,
             shouldSpeakJumpCountAnnouncements: settings.shouldSpeakJumpCountAnnouncements,
             shouldSpeakJumpTimeAnnouncements: settings.shouldSpeakJumpTimeAnnouncements,
+            jumpCountAnnouncementInterval: settings.jumpCountAnnouncementInterval,
+            jumpTimeAnnouncementInterval: settings.jumpTimeAnnouncementInterval,
             jumpDetectorThresholdAdjustmentPercentage: settings.jumpDetectorThresholdAdjustmentPercentage
         )
     }

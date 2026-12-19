@@ -315,23 +315,53 @@ struct SettingsView: View {
         }
     }
 
-    /// Groups spoken-feedback controls so users can mute progress cues without changing haptics or goal completion.
+    /// Groups spoken-feedback controls so users can mute progress cues or tune their intervals.
     private var audioSettingsSection: some View {
         settingsSection(title: String(localized: "Audio Settings")) {
-            settingsToggle(
-                isOn: $settings.shouldSpeakJumpCountAnnouncements,
-                title: String(localized: "Speak Jump Count"),
-                description: String(localized: "Play speech and haptics for every 100-jump milestone.")
-            )
+            VStack(spacing: 12) {
+                settingsToggle(
+                    isOn: $settings.shouldSpeakJumpCountAnnouncements,
+                    title: String(localized: "Speak Jump Count"),
+                    description: String(
+                        format: String(localized: "Play speech and haptics every %lld jumps."),
+                        Int64(settings.jumpCountAnnouncementInterval)
+                    )
+                )
+
+                if settings.shouldSpeakJumpCountAnnouncements {
+                    Picker("Jump count interval", selection: $settings.jumpCountAnnouncementInterval) {
+                        ForEach(SupportedJumpCountAnnouncementIntervals, id: \.self) { interval in
+                            Text("\(interval)").tag(interval)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityLabel(Text("Jump count announcement interval"))
+                }
+            }
 
             Divider()
                 .overlay(AppColors.accent.opacity(0.16))
 
-            settingsToggle(
-                isOn: $settings.shouldSpeakJumpTimeAnnouncements,
-                title: String(localized: "Speak Jump Time"),
-                description: String(localized: "Play speech and haptics for each elapsed minute.")
-            )
+            VStack(spacing: 12) {
+                settingsToggle(
+                    isOn: $settings.shouldSpeakJumpTimeAnnouncements,
+                    title: String(localized: "Speak Jump Time"),
+                    description: String(
+                        format: String(localized: "Play speech and haptics every %lld min."),
+                        Int64(settings.jumpTimeAnnouncementInterval)
+                    )
+                )
+
+                if settings.shouldSpeakJumpTimeAnnouncements {
+                    Picker("Jump time interval", selection: $settings.jumpTimeAnnouncementInterval) {
+                        ForEach(SupportedJumpTimeAnnouncementIntervals, id: \.self) { interval in
+                            Text(String(format: String(localized: "%lld min"), Int64(interval))).tag(interval)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityLabel(Text("Jump time announcement interval"))
+                }
+            }
         }
     }
 

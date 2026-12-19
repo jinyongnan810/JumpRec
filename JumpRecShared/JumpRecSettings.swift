@@ -26,6 +26,14 @@ public extension Notification.Name {
 public let DefaultJumpCount: Int64 = 1000
 /// Default time goal used for new installs and resets.
 public let DefaultJumpTime: Int64 = 10
+/// Default spoken milestone interval for jump counts.
+public let DefaultJumpCountAnnouncementInterval = 100
+/// Supported spoken milestone intervals for jump counts.
+public let SupportedJumpCountAnnouncementIntervals = [100, 250, 500]
+/// Default spoken announcement interval for elapsed minutes.
+public let DefaultJumpTimeAnnouncementInterval = 1
+/// Supported spoken announcement intervals for elapsed minutes.
+public let SupportedJumpTimeAnnouncementIntervals = [1, 2, 5]
 /// Default relative threshold adjustment for jump detection.
 public let DefaultJumpDetectorThresholdAdjustmentPercentage = 0.0
 /// Lowest supported relative threshold adjustment for jump detection.
@@ -101,6 +109,34 @@ public class JumpRecSettings {
         }
     }
 
+    /// Number of jumps between spoken count announcements.
+    public var jumpCountAnnouncementInterval: Int {
+        didSet {
+            let normalized = Self.normalizedJumpCountAnnouncementInterval(jumpCountAnnouncementInterval)
+            if jumpCountAnnouncementInterval != normalized {
+                jumpCountAnnouncementInterval = normalized
+                return
+            }
+            guard !isLoadingFromStore else { return }
+            store.set(Int64(jumpCountAnnouncementInterval), forKey: "jumpCountAnnouncementInterval")
+            store.synchronize()
+        }
+    }
+
+    /// Number of minutes between spoken time announcements.
+    public var jumpTimeAnnouncementInterval: Int {
+        didSet {
+            let normalized = Self.normalizedJumpTimeAnnouncementInterval(jumpTimeAnnouncementInterval)
+            if jumpTimeAnnouncementInterval != normalized {
+                jumpTimeAnnouncementInterval = normalized
+                return
+            }
+            guard !isLoadingFromStore else { return }
+            store.set(Int64(jumpTimeAnnouncementInterval), forKey: "jumpTimeAnnouncementInterval")
+            store.synchronize()
+        }
+    }
+
     /// Adjusts sensitivity as a percentage of each detector profile's baseline threshold.
     public var jumpDetectorThresholdAdjustmentPercentage: Double {
         didSet {
@@ -166,6 +202,8 @@ public class JumpRecSettings {
             preferHeadphonesForIPhoneSessions = false
             shouldSpeakJumpCountAnnouncements = true
             shouldSpeakJumpTimeAnnouncements = true
+            jumpCountAnnouncementInterval = DefaultJumpCountAnnouncementInterval
+            jumpTimeAnnouncementInterval = DefaultJumpTimeAnnouncementInterval
             jumpDetectorThresholdAdjustmentPercentage = DefaultJumpDetectorThresholdAdjustmentPercentage
             hasUnlockedUnlimitedWorkouts = false
             qualifiedWorkoutCount = previewQualifiedWorkoutCount
@@ -181,6 +219,8 @@ public class JumpRecSettings {
         preferHeadphonesForIPhoneSessions = false
         shouldSpeakJumpCountAnnouncements = true
         shouldSpeakJumpTimeAnnouncements = true
+        jumpCountAnnouncementInterval = DefaultJumpCountAnnouncementInterval
+        jumpTimeAnnouncementInterval = DefaultJumpTimeAnnouncementInterval
         jumpDetectorThresholdAdjustmentPercentage = DefaultJumpDetectorThresholdAdjustmentPercentage
         hasUnlockedUnlimitedWorkouts = false
         qualifiedWorkoutCount = 0
@@ -224,6 +264,10 @@ public class JumpRecSettings {
         let storedPreferHeadphonesForIPhoneSessions = store.bool(forKey: "preferHeadphonesForIPhoneSessions")
         let storedShouldSpeakJumpCountAnnouncements = store.object(forKey: "shouldSpeakJumpCountAnnouncements") as? Bool ?? true
         let storedShouldSpeakJumpTimeAnnouncements = store.object(forKey: "shouldSpeakJumpTimeAnnouncements") as? Bool ?? true
+        let storedJumpCountInterval = (store.object(forKey: "jumpCountAnnouncementInterval") as? NSNumber)?.intValue
+            ?? DefaultJumpCountAnnouncementInterval
+        let storedJumpTimeInterval = (store.object(forKey: "jumpTimeAnnouncementInterval") as? NSNumber)?.intValue
+            ?? DefaultJumpTimeAnnouncementInterval
         let storedThresholdAdjustmentPercentage = (store.object(forKey: "jumpDetectorThresholdAdjustmentPercentage") as? NSNumber)?.doubleValue
             ?? DefaultJumpDetectorThresholdAdjustmentPercentage
         let storedHasUnlockedUnlimitedWorkouts = store.bool(forKey: "hasUnlockedUnlimitedWorkouts")
@@ -236,10 +280,22 @@ public class JumpRecSettings {
         preferHeadphonesForIPhoneSessions = storedPreferHeadphonesForIPhoneSessions
         shouldSpeakJumpCountAnnouncements = storedShouldSpeakJumpCountAnnouncements
         shouldSpeakJumpTimeAnnouncements = storedShouldSpeakJumpTimeAnnouncements
+        jumpCountAnnouncementInterval = Self.normalizedJumpCountAnnouncementInterval(storedJumpCountInterval)
+        jumpTimeAnnouncementInterval = Self.normalizedJumpTimeAnnouncementInterval(storedJumpTimeInterval)
         jumpDetectorThresholdAdjustmentPercentage = Self.clampedJumpDetectorThresholdAdjustmentPercentage(storedThresholdAdjustmentPercentage)
         hasUnlockedUnlimitedWorkouts = storedHasUnlockedUnlimitedWorkouts
         qualifiedWorkoutCount = storedQualifiedWorkoutCount
         isLoadingFromStore = false
+    }
+
+    /// Returns a supported jump-count announcement interval, falling back to the default.
+    public static func normalizedJumpCountAnnouncementInterval(_ value: Int) -> Int {
+        SupportedJumpCountAnnouncementIntervals.contains(value) ? value : DefaultJumpCountAnnouncementInterval
+    }
+
+    /// Returns a supported minute announcement interval, falling back to the default.
+    public static func normalizedJumpTimeAnnouncementInterval(_ value: Int) -> Int {
+        SupportedJumpTimeAnnouncementIntervals.contains(value) ? value : DefaultJumpTimeAnnouncementInterval
     }
 
     /// Clamps persisted and synced threshold adjustments to the range supported by the settings UI.

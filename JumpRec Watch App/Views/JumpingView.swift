@@ -115,6 +115,8 @@ struct JumpingView: View {
                         goalCount: settings.goalCount,
                         shouldSpeakJumpCountAnnouncements: settings.shouldSpeakJumpCountAnnouncements,
                         shouldSpeakJumpTimeAnnouncements: settings.shouldSpeakJumpTimeAnnouncements,
+                        jumpCountAnnouncementInterval: settings.jumpCountAnnouncementInterval,
+                        jumpTimeAnnouncementInterval: settings.jumpTimeAnnouncementInterval,
                         jumpDetectorThresholdAdjustmentPercentage: settings.jumpDetectorThresholdAdjustmentPercentage
                     )
                 }

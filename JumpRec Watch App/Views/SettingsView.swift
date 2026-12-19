@@ -135,6 +135,15 @@ struct SettingsView: View {
                 )
                 .tint(AppColors.accent)
 
+                if settings.shouldSpeakJumpCountAnnouncements {
+                    Picker("Every", selection: $settings.jumpCountAnnouncementInterval) {
+                        ForEach(SupportedJumpCountAnnouncementIntervals, id: \.self) { interval in
+                            Text(String(format: String(localized: "%@ jumps"), interval.formatted())).tag(interval)
+                        }
+                    }
+                    .font(AppFonts.watchBody)
+                }
+
                 Toggle(
                     isOn: $settings.shouldSpeakJumpTimeAnnouncements,
                     label: {
@@ -144,6 +153,15 @@ struct SettingsView: View {
                     }
                 )
                 .tint(AppColors.accent)
+
+                if settings.shouldSpeakJumpTimeAnnouncements {
+                    Picker("Every", selection: $settings.jumpTimeAnnouncementInterval) {
+                        ForEach(SupportedJumpTimeAnnouncementIntervals, id: \.self) { interval in
+                            Text(String(format: String(localized: "%lld min"), Int64(interval))).tag(interval)
+                        }
+                    }
+                    .font(AppFonts.watchBody)
+                }
             }
 
             Section("Jump Detection") {

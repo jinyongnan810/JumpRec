@@ -32,6 +32,8 @@ extension JumpRecState {
         goalCount: Int,
         shouldSpeakJumpCountAnnouncements: Bool = true,
         shouldSpeakJumpTimeAnnouncements: Bool = true,
+        jumpCountAnnouncementInterval: Int = DefaultJumpCountAnnouncementInterval,
+        jumpTimeAnnouncementInterval: Int = DefaultJumpTimeAnnouncementInterval,
         jumpDetectorThresholdAdjustmentPercentage: Double = DefaultJumpDetectorThresholdAdjustmentPercentage
     ) {
         cancelPendingSpeech()
@@ -39,6 +41,8 @@ extension JumpRecState {
         self.goalType = goalType
         sessionShouldSpeakJumpCountAnnouncements = shouldSpeakJumpCountAnnouncements
         sessionShouldSpeakJumpTimeAnnouncements = shouldSpeakJumpTimeAnnouncements
+        sessionJumpCountAnnouncementInterval = JumpRecSettings.normalizedJumpCountAnnouncementInterval(jumpCountAnnouncementInterval)
+        sessionJumpTimeAnnouncementInterval = JumpRecSettings.normalizedJumpTimeAnnouncementInterval(jumpTimeAnnouncementInterval)
         switch goalType {
         case .count:
             goal = goalCount
@@ -199,6 +203,8 @@ extension JumpRecState {
                 goalCount: finalSettings.goalCount,
                 shouldSpeakJumpCountAnnouncements: finalSettings.shouldSpeakJumpCountAnnouncements,
                 shouldSpeakJumpTimeAnnouncements: finalSettings.shouldSpeakJumpTimeAnnouncements,
+                jumpCountAnnouncementInterval: finalSettings.jumpCountAnnouncementInterval,
+                jumpTimeAnnouncementInterval: finalSettings.jumpTimeAnnouncementInterval,
                 jumpDetectorThresholdAdjustmentPercentage: finalSettings.jumpDetectorThresholdAdjustmentPercentage
             )
         }
@@ -237,6 +243,8 @@ extension JumpRecState {
             goalCount: settings.goalCount,
             shouldSpeakJumpCountAnnouncements: settings.shouldSpeakJumpCountAnnouncements,
             shouldSpeakJumpTimeAnnouncements: settings.shouldSpeakJumpTimeAnnouncements,
+            jumpCountAnnouncementInterval: settings.jumpCountAnnouncementInterval,
+            jumpTimeAnnouncementInterval: settings.jumpTimeAnnouncementInterval,
             jumpDetectorThresholdAdjustmentPercentage: settings.jumpDetectorThresholdAdjustmentPercentage,
             isQuotaExceeded: settings.isQuotaExceeded
         )
@@ -248,6 +256,8 @@ extension JumpRecState {
         goalCount: Int,
         shouldSpeakJumpCountAnnouncements: Bool,
         shouldSpeakJumpTimeAnnouncements: Bool,
+        jumpCountAnnouncementInterval: Int = DefaultJumpCountAnnouncementInterval,
+        jumpTimeAnnouncementInterval: Int = DefaultJumpTimeAnnouncementInterval,
         jumpDetectorThresholdAdjustmentPercentage: Double
     ) {
         guard jumpState == .jumping else { return }
@@ -255,6 +265,8 @@ extension JumpRecState {
         self.goalType = goalType
         sessionShouldSpeakJumpCountAnnouncements = shouldSpeakJumpCountAnnouncements
         sessionShouldSpeakJumpTimeAnnouncements = shouldSpeakJumpTimeAnnouncements
+        sessionJumpCountAnnouncementInterval = JumpRecSettings.normalizedJumpCountAnnouncementInterval(jumpCountAnnouncementInterval)
+        sessionJumpTimeAnnouncementInterval = JumpRecSettings.normalizedJumpTimeAnnouncementInterval(jumpTimeAnnouncementInterval)
         switch goalType {
         case .count:
             goal = goalCount
@@ -379,19 +391,19 @@ extension JumpRecState {
             end(reason: .goalReached)
             return
         }
-        if before / 100 != after / 100 {
-            handleHundredJumpsLandmark(jumpCount: jumpCount)
+        if before / sessionJumpCountAnnouncementInterval != after / sessionJumpCountAnnouncementInterval {
+            handleJumpCountLandmark(jumpCount: jumpCount)
         }
     }
 
-    /// Announces each 100-jump landmark during count-based sessions.
-    func handleHundredJumpsLandmark(jumpCount: Int) {
+    /// Announces each configured jump-count milestone.
+    func handleJumpCountLandmark(jumpCount: Int) {
         // Skip both haptics and speech when count cues are disabled.
         guard sessionShouldSpeakJumpCountAnnouncements else { return }
 
         WKInterfaceDevice.current().play(.success)
-        let hundred = jumpCount / 100 * 100
-        speak(text: localizedJumpAnnouncement(for: hundred))
+        let milestone = (jumpCount / sessionJumpCountAnnouncementInterval) * sessionJumpCountAnnouncementInterval
+        speak(text: localizedJumpAnnouncement(for: milestone))
     }
 
     /// Starts cancellable structured-concurrency work for minute announcements.
@@ -432,7 +444,9 @@ extension JumpRecState {
         }
 
         // Skip disabled minute cues while retaining time-goal completion.
-        guard sessionShouldSpeakJumpTimeAnnouncements else { return }
+        guard sessionShouldSpeakJumpTimeAnnouncements,
+              minutesElapsed.isMultiple(of: sessionJumpTimeAnnouncementInterval)
+        else { return }
 
         speak(text: localizedMinuteAnnouncement(for: minutesElapsed))
         WKInterfaceDevice.current().play(.success)

@@ -85,6 +85,8 @@ extension JumpRecState {
         preferLocalHeadphonesOverWatch: Bool = false,
         shouldSpeakJumpCountAnnouncements: Bool = true,
         shouldSpeakJumpTimeAnnouncements: Bool = true,
+        jumpCountAnnouncementInterval: Int = DefaultJumpCountAnnouncementInterval,
+        jumpTimeAnnouncementInterval: Int = DefaultJumpTimeAnnouncementInterval,
         jumpDetectorThresholdAdjustmentPercentage: Double = DefaultJumpDetectorThresholdAdjustmentPercentage
     ) {
         refreshTrackingDeviceAvailability()
@@ -101,6 +103,8 @@ extension JumpRecState {
         sessionGoalValue = goalValue
         sessionShouldSpeakJumpCountAnnouncements = shouldSpeakJumpCountAnnouncements
         sessionShouldSpeakJumpTimeAnnouncements = shouldSpeakJumpTimeAnnouncements
+        sessionJumpCountAnnouncementInterval = JumpRecSettings.normalizedJumpCountAnnouncementInterval(jumpCountAnnouncementInterval)
+        sessionJumpTimeAnnouncementInterval = JumpRecSettings.normalizedJumpTimeAnnouncementInterval(jumpTimeAnnouncementInterval)
         sessionState = .starting
 
         if startsOnWatch {
@@ -111,6 +115,8 @@ extension JumpRecState {
                 jumpTime: Int64(goalType == .time ? goalValue : 0),
                 shouldSpeakJumpCountAnnouncements: shouldSpeakJumpCountAnnouncements,
                 shouldSpeakJumpTimeAnnouncements: shouldSpeakJumpTimeAnnouncements,
+                jumpCountAnnouncementInterval: sessionJumpCountAnnouncementInterval,
+                jumpTimeAnnouncementInterval: sessionJumpTimeAnnouncementInterval,
                 jumpDetectorThresholdAdjustmentPercentage: jumpDetectorThresholdAdjustmentPercentage
             )
 
@@ -199,6 +205,8 @@ extension JumpRecState {
         goalValue: Int,
         shouldSpeakJumpCountAnnouncements: Bool,
         shouldSpeakJumpTimeAnnouncements: Bool,
+        jumpCountAnnouncementInterval: Int = DefaultJumpCountAnnouncementInterval,
+        jumpTimeAnnouncementInterval: Int = DefaultJumpTimeAnnouncementInterval,
         jumpDetectorThresholdAdjustmentPercentage: Double
     ) {
         guard sessionState == .active else { return }
@@ -207,6 +215,8 @@ extension JumpRecState {
         sessionGoalValue = goalValue
         sessionShouldSpeakJumpCountAnnouncements = shouldSpeakJumpCountAnnouncements
         sessionShouldSpeakJumpTimeAnnouncements = shouldSpeakJumpTimeAnnouncements
+        sessionJumpCountAnnouncementInterval = JumpRecSettings.normalizedJumpCountAnnouncementInterval(jumpCountAnnouncementInterval)
+        sessionJumpTimeAnnouncementInterval = JumpRecSettings.normalizedJumpTimeAnnouncementInterval(jumpTimeAnnouncementInterval)
 
         if !isMirroredWatchSession {
             motionManager?.updateThresholdAdjustmentPercentage(jumpDetectorThresholdAdjustmentPercentage)
@@ -307,6 +317,8 @@ extension JumpRecState {
         sessionGoalValue = nil
         sessionShouldSpeakJumpCountAnnouncements = true
         sessionShouldSpeakJumpTimeAnnouncements = true
+        sessionJumpCountAnnouncementInterval = DefaultJumpCountAnnouncementInterval
+        sessionJumpTimeAnnouncementInterval = DefaultJumpTimeAnnouncementInterval
         isMirroredWatchSession = false
         completedSession = nil
         completedSessionAchievedRecordKinds = []
@@ -439,7 +451,7 @@ extension JumpRecState {
         // Announce count milestones for both goal types; disabling cues also skips haptics.
         guard sessionShouldSpeakJumpCountAnnouncements else { return }
 
-        if jumpCount > 0, jumpCount.isMultiple(of: 100) {
+        if jumpCount > 0, jumpCount.isMultiple(of: sessionJumpCountAnnouncementInterval) {
             notificationFeedbackGenerator.notificationOccurred(.success)
             notificationFeedbackGenerator.prepare()
             speak(text: localizedJumpAnnouncement(for: jumpCount))
@@ -488,7 +500,9 @@ extension JumpRecState {
         }
 
         // Skip speech and haptics when minute cues are disabled; goal completion still runs.
-        guard sessionShouldSpeakJumpTimeAnnouncements else { return }
+        guard sessionShouldSpeakJumpTimeAnnouncements,
+              minutesElapsed.isMultiple(of: sessionJumpTimeAnnouncementInterval)
+        else { return }
 
         notificationFeedbackGenerator.notificationOccurred(.success)
         notificationFeedbackGenerator.prepare()
