@@ -91,6 +91,17 @@ struct SessionDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
+                WorkoutShareButton(
+                    date: session.startedAt,
+                    jumpCount: session.jumpCount,
+                    durationText: durationText,
+                    caloriesText: "\(Int(session.caloriesBurned.rounded()))",
+                    averageRateText: averageRateText,
+                    rateSamples: rateSamples,
+                    hasNewRecord: false
+                )
+            }
+            ToolbarItem(placement: .primaryAction) {
                 SessionFavoriteButton(session: session)
             }
             ToolbarItem(placement: .primaryAction) {

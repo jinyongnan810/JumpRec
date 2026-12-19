@@ -113,11 +113,27 @@ struct SessionCompleteView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .overlay(alignment: .topTrailing) {
-                    if let completedSession {
-                        SessionFavoriteButton(session: completedSession)
-                            .appGlassButton()
-                            .controlSize(.regular)
-                            .buttonBorderShape(.circle)
+                    HStack(spacing: 8) {
+                        WorkoutShareButton(
+                            date: summary.startedAt,
+                            jumpCount: summary.jumpCount,
+                            durationText: summary.formattedDuration,
+                            caloriesText: summary.formattedCalories,
+                            averageRateText: summary.formattedAverageRate(),
+                            rateSamples: samples,
+                            hasNewRecord: !achievedRecordKinds.isEmpty
+                        )
+                        .labelStyle(.iconOnly)
+                        .appGlassButton()
+                        .controlSize(.regular)
+                        .buttonBorderShape(.circle)
+
+                        if let completedSession {
+                            SessionFavoriteButton(session: completedSession)
+                                .appGlassButton()
+                                .controlSize(.regular)
+                                .buttonBorderShape(.circle)
+                        }
                     }
                 }
                 // .staggeredAppearance(isVisible: hasContentAppeared, index: 0)
