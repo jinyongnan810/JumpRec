@@ -11,18 +11,27 @@ import SwiftUI
 struct TimerView: View {
     /// The time when the current session started.
     let startTime: Date
+    /// Frozen formatted duration shown while the workout is paused.
+    var frozenText: String?
 
     /// Creates a timer view anchored to a specific start time.
-    init(startTime: Date) {
+    init(startTime: Date, frozenText: String? = nil) {
         self.startTime = startTime
+        self.frozenText = frozenText
     }
 
-    /// Renders elapsed time with system timer text, without a SwiftUI update timer.
+    /// Renders elapsed time with system timer text when running, or a static string when paused.
     var body: some View {
-        Text(startTime, style: .timer)
-            .font(AppFonts.watchTimer)
-            .foregroundStyle(AppColors.textSecondary)
-            .accessibilityLabel(Text("Elapsed time"))
+        Group {
+            if let frozenText {
+                Text(frozenText)
+            } else {
+                Text(startTime, style: .timer)
+            }
+        }
+        .font(AppFonts.watchTimer)
+        .foregroundStyle(AppColors.textSecondary)
+        .accessibilityLabel(Text("Elapsed time"))
     }
 }
 

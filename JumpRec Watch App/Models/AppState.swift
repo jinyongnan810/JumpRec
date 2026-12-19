@@ -10,7 +10,7 @@ import Observation
 
 enum JumpState {
     /// No workout is running.
-    case idle, jumping, finished
+    case idle, jumping, paused, finished
 }
 
 /// Owns Watch workout state; main-actor isolation protects unchecked Sendable delegate state.
@@ -65,6 +65,10 @@ class JumpRecState: NSObject, @unchecked Sendable {
     var startTime: Date?
     /// Stores when the current or last session ended.
     var endTime: Date?
+    /// Timestamp when the current pause began, if paused.
+    var pauseStartedAt: Date?
+    /// Total accumulated paused duration in seconds for the current session.
+    var accumulatedPausedDuration: TimeInterval = 0
     /// Stores the total jump count for the session.
     var jumpCount: Int = 0
     /// Stores jump offsets relative to `startTime`.
@@ -94,13 +98,37 @@ class JumpRecState: NSObject, @unchecked Sendable {
     var sessionJumpCountAnnouncementInterval = DefaultJumpCountAnnouncementInterval
     /// Number of minutes between spoken time announcements for the active session.
     var sessionJumpTimeAnnouncementInterval = DefaultJumpTimeAnnouncementInterval
-    /// Returns the finished session duration formatted as `mm:ss`.
+    /// Indicates whether a Watch workout is currently running or paused.
+    var isSessionOngoing: Bool {
+        jumpState == .jumping || jumpState == .paused
+    }
+
+    /// Timer anchor shifted forward by accumulated pause time.
+    var activeTimerStart: Date? {
+        guard let startTime else { return nil }
+        return startTime.addingTimeInterval(accumulatedPausedDuration)
+    }
+
+    /// Returns active elapsed seconds excluding paused time.
+    func activeElapsed(at date: Date = Date()) -> TimeInterval {
+        guard let startTime else { return 0 }
+        let effectiveEnd = pauseStartedAt ?? endTime ?? date
+        return max(0, effectiveEnd.timeIntervalSince(startTime) - accumulatedPausedDuration)
+    }
+
+    /// Returns the finished session duration formatted as `mm:ss`, excluding paused time.
     var totalTime: String {
-        guard let startTime, let endTime else { return "00:00" }
-        let timeInterval: TimeInterval = endTime.timeIntervalSince(startTime)
+        guard startTime != nil else { return "00:00" }
+        let timeInterval = activeElapsed()
         let minutes = Int(timeInterval) / 60
         let seconds = Int(timeInterval).remainderReportingOverflow(dividingBy: 60).partialValue
         return String(format: "%02d:%02d", minutes, seconds)
+    }
+
+    /// Returns the live formatted active duration for paused display.
+    var elapsedFormatted: String {
+        let total = Int(activeElapsed())
+        return String(format: "%02d:%02d", total / 60, total % 60)
     }
 
     /// Coordinates background speech synthesis and audio session ducking off the main actor.

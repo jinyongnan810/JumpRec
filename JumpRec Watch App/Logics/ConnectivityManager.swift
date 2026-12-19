@@ -120,6 +120,10 @@ final class ConnectivityManager: NSObject, WCSessionDelegate {
                 case "stopWorkout":
                     // If the watch session is active, finish the workout upon remote iPhone request.
                     JumpRecState.shared.end(reason: .manualStop)
+                case "pauseWorkout":
+                    JumpRecState.shared.pause()
+                case "resumeWorkout":
+                    JumpRecState.shared.resume()
                 case "startWorkout":
                     JumpRecState.shared.startFromCompanion()
                 case "cancelStart":

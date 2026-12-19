@@ -9,12 +9,16 @@ import Foundation
 public struct MirroredWorkoutPayload: Codable, Sendable {
     /// Describes the kind of mirrored event contained in the payload.
     public enum Kind: String, Codable, Sendable {
-        /// Indicates that the mirrored workout has started.
+        /// Indicates that the mirrored workout started.
         case started
         /// Indicates that a jump event occurred.
         case jump
         /// Indicates that metrics like heart rate or calories changed.
         case metrics
+        /// Indicates that the mirrored workout was paused.
+        case paused
+        /// Indicates that the mirrored workout resumed.
+        case resumed
         /// Indicates that the mirrored workout ended.
         case ended
     }
@@ -45,6 +49,10 @@ public struct MirroredWorkoutPayload: Codable, Sendable {
     public let averageHeartRate: Int?
     /// The latest peak heart rate value.
     public let peakHeartRate: Int?
+    /// Total accumulated paused duration in seconds when applicable.
+    public let pausedDuration: TimeInterval?
+    /// Timestamp when the current pause started, when paused.
+    public let pauseStartedAt: Date?
 
     // MARK: - Initialization
 
@@ -61,7 +69,9 @@ public struct MirroredWorkoutPayload: Codable, Sendable {
         energyBurned: Double? = nil,
         heartRate: Int? = nil,
         averageHeartRate: Int? = nil,
-        peakHeartRate: Int? = nil
+        peakHeartRate: Int? = nil,
+        pausedDuration: TimeInterval? = nil,
+        pauseStartedAt: Date? = nil
     ) {
         self.kind = kind
         self.startTime = startTime
@@ -75,5 +85,7 @@ public struct MirroredWorkoutPayload: Codable, Sendable {
         self.heartRate = heartRate
         self.averageHeartRate = averageHeartRate
         self.peakHeartRate = peakHeartRate
+        self.pausedDuration = pausedDuration
+        self.pauseStartedAt = pauseStartedAt
     }
 }

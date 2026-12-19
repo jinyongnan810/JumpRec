@@ -267,11 +267,15 @@ extension JumpRecState {
 
         // Snapshot metrics before waiting to avoid reading values from a later session.
         let goalSummary = liveActivityGoalSummary
-        let goalProgress = liveActivityGoalProgress(referenceDate: Date())
+        let now = Date()
+        let goalProgress = liveActivityGoalProgress(referenceDate: now)
         let latestJumpCount = jumpCount
         let latestCaloriesBurned = caloriesBurned
         let latestAverageRate = averageRate
         let latestHeartRate = heartRate
+        let latestIsPaused = sessionState == .paused
+        let latestPausedElapsed = latestIsPaused ? Int(activeElapsed(at: now)) : nil
+        let latestTimerStart = activeTimerStart
         let latestSourceLabel = liveActivitySourceLabel
 
         liveActivitySyncTask = Task { [liveActivityManager] in
@@ -286,6 +290,9 @@ extension JumpRecState {
                 caloriesBurned: latestCaloriesBurned,
                 averageRate: latestAverageRate,
                 heartRate: latestHeartRate,
+                isPaused: latestIsPaused,
+                pausedElapsedSeconds: latestPausedElapsed,
+                activeTimerStart: latestTimerStart,
                 sourceLabel: latestSourceLabel
             )
         }
@@ -293,7 +300,7 @@ extension JumpRecState {
 
     /// Keeps the system idle timer aligned with session and scene state.
     func syncIdleTimer() {
-        let shouldDisableIdleTimer = sessionState == .active && isSceneActive
+        let shouldDisableIdleTimer = isSessionOngoing && isSceneActive
         if UIApplication.shared.isIdleTimerDisabled != shouldDisableIdleTimer {
             UIApplication.shared.isIdleTimerDisabled = shouldDisableIdleTimer
         }
@@ -328,8 +335,8 @@ extension JumpRecState {
             return min(1, max(0, Double(jumpCount) / Double(goalValue)))
         }
 
-        guard let startTime else { return nil }
-        let elapsed = max(0, referenceDate.timeIntervalSince(startTime))
+        guard startTime != nil else { return nil }
+        let elapsed = activeElapsed(at: referenceDate)
         return min(1, elapsed / (Double(goalValue) * 60))
     }
 

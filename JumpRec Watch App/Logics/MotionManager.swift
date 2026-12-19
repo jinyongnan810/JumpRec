@@ -230,8 +230,24 @@ class MotionManager: NSObject {
     }
 
     /// Sends jump progress updates to the mirrored workout session.
+    /// Forwards a jump update to the mirrored workout manager.
     func recordJump(jumpCount: Int, jumpOffset: TimeInterval) {
         workoutManager.sendJumpUpdate(jumpCount: jumpCount, jumpOffset: jumpOffset)
+    }
+
+    /// Pauses the underlying HealthKit workout session.
+    func pauseWorkout() {
+        workoutManager.pauseWorkout()
+    }
+
+    /// Resumes the underlying HealthKit workout session.
+    func resumeWorkout() {
+        workoutManager.resumeWorkout()
+    }
+
+    /// Forwards a mirrored lifecycle payload over the HealthKit mirrored session.
+    func sendMirroredPayload(_ payload: MirroredWorkoutPayload) {
+        workoutManager.sendPayload(payload)
     }
 
     /// Re-sends the active workout start event over HealthKit mirroring when requested by the companion.

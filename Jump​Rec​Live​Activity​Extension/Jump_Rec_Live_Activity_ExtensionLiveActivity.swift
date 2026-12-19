@@ -106,8 +106,10 @@ struct JumpRecLiveActivityWidget: Widget {
             if let endedAt = context.state.endedAt {
                 let interval = Int(endedAt.timeIntervalSince(context.attributes.startedAt))
                 Text(String(format: "%02d:%02d", interval / 60, interval % 60))
+            } else if context.state.isPaused == true, let elapsed = context.state.pausedElapsedSeconds {
+                Text(String(format: "%02d:%02d", max(0, elapsed) / 60, max(0, elapsed) % 60))
             } else {
-                Text(context.attributes.startedAt, style: .timer)
+                Text(context.state.activeTimerStart ?? context.attributes.startedAt, style: .timer)
             }
         }
         .font(AppFonts.liveActivityTimer)
@@ -143,9 +145,15 @@ private struct JumpRecLiveActivityView: View {
                 Spacer()
 
                 VStack(alignment: .trailing, spacing: 4) {
-                    Label(localizedSourceLabel(for: context.state.sourceLabel), systemImage: iconName)
-                        .font(AppFonts.liveActivityCaptionSemibold)
-                        .foregroundStyle(AppColors.accent)
+                    if context.state.isPaused == true {
+                        Label("Paused", systemImage: "pause.fill")
+                            .font(AppFonts.liveActivityCaptionSemibold)
+                            .foregroundStyle(AppColors.warning)
+                    } else {
+                        Label(localizedSourceLabel(for: context.state.sourceLabel), systemImage: iconName)
+                            .font(AppFonts.liveActivityCaptionSemibold)
+                            .foregroundStyle(AppColors.accent)
+                    }
                     durationView
                 }
             }
@@ -177,8 +185,12 @@ private struct JumpRecLiveActivityView: View {
             Text(String(format: "%02d:%02d", interval / 60, interval % 60))
                 .font(AppFonts.liveActivityTimer)
                 .foregroundStyle(AppColors.textPrimary)
+        } else if context.state.isPaused == true, let elapsed = context.state.pausedElapsedSeconds {
+            Text(String(format: "%02d:%02d", max(0, elapsed) / 60, max(0, elapsed) % 60))
+                .font(AppFonts.liveActivityTimer)
+                .foregroundStyle(AppColors.warning)
         } else {
-            Text(context.attributes.startedAt, style: .timer)
+            Text(context.state.activeTimerStart ?? context.attributes.startedAt, style: .timer)
                 .font(AppFonts.liveActivityTimer)
                 .foregroundStyle(AppColors.textPrimary)
         }

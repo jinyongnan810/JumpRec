@@ -26,7 +26,7 @@ struct MainView: View {
                 StartView(appState: appState)
             case .finished:
                 ResultView(appState: appState)
-            case .jumping:
+            case .jumping, .paused:
                 JumpingView(appState: appState)
             }
         }
@@ -44,7 +44,7 @@ struct MainView: View {
                     appState.prepareSpeechForWorkout()
                 }
             case .background:
-                if appState.jumpState != .jumping, !appState.isCountingDown {
+                if !appState.isSessionOngoing, !appState.isCountingDown {
                     appState.markSpeechWarmupNeeded()
                 }
             default:

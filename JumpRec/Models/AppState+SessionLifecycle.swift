@@ -209,7 +209,7 @@ extension JumpRecState {
         jumpTimeAnnouncementInterval: Int = DefaultJumpTimeAnnouncementInterval,
         jumpDetectorThresholdAdjustmentPercentage: Double
     ) {
-        guard sessionState == .active else { return }
+        guard isSessionOngoing else { return }
 
         sessionGoalType = goalType
         sessionGoalValue = goalValue
@@ -226,24 +226,77 @@ extension JumpRecState {
         syncLiveActivity()
     }
 
-    /// Saves local results, or requests Watch to finish and return mirrored results.
-    func finish(reason: SessionEndReason) {
+    /// Pauses the active session, excluding paused time from duration, pace, and break counts.
+    func pause() {
         guard sessionState == .active, let startTime else { return }
 
         if isMirroredWatchSession {
-            cancelMinuteAnnouncements()
-            connectivityManager.sendStopSessionCommand { [weak self] in
-                // A delayed delivery failure must not stop a subsequent workout.
+            connectivityManager.sendPauseSessionCommand { [weak self] in
                 guard let self, self.startTime == startTime, sessionState == .active else { return }
-                workoutMirrorManager.sendStopSessionCommand()
+                workoutMirrorManager.sendPauseSessionCommand()
             }
             return
         }
 
         cancelMinuteAnnouncements()
+        pauseStartedAt = Date()
+        sessionState = .paused
+        phoneWorkoutManager.pauseWorkout()
+        notificationFeedbackGenerator.notificationOccurred(.warning)
+        syncIdleTimer()
+        syncLiveActivity()
+    }
+
+    /// Resumes a paused session without counting paused time toward workout metrics.
+    func resume() {
+        guard sessionState == .paused, let startTime else { return }
+
+        if isMirroredWatchSession {
+            connectivityManager.sendResumeSessionCommand { [weak self] in
+                guard let self, self.startTime == startTime, sessionState == .paused else { return }
+                workoutMirrorManager.sendResumeSessionCommand()
+            }
+            return
+        }
+
+        if let pauseStartedAt {
+            accumulatedPausedDuration += max(0, Date().timeIntervalSince(pauseStartedAt))
+            self.pauseStartedAt = nil
+        }
+        sessionState = .active
+        phoneWorkoutManager.resumeWorkout()
+        startMinuteAnnouncements()
+        notificationFeedbackGenerator.notificationOccurred(.success)
+        syncIdleTimer()
+        syncLiveActivity()
+    }
+
+    /// Saves local results, or requests Watch to finish and return mirrored results.
+    func finish(reason: SessionEndReason) {
+        guard isSessionOngoing, let startTime else { return }
+
+        if isMirroredWatchSession {
+            cancelMinuteAnnouncements()
+            connectivityManager.sendStopSessionCommand { [weak self] in
+                // A delayed delivery failure must not stop a subsequent workout.
+                guard let self, self.startTime == startTime, isSessionOngoing else { return }
+                workoutMirrorManager.sendStopSessionCommand()
+            }
+            return
+        }
+
+        let now = Date()
+        if let pauseStartedAt {
+            accumulatedPausedDuration += max(0, now.timeIntervalSince(pauseStartedAt))
+            self.pauseStartedAt = nil
+        }
+        let activeDuration = max(0, now.timeIntervalSince(startTime) - accumulatedPausedDuration)
+        let effectiveEndTime = startTime.addingTimeInterval(activeDuration)
+
+        cancelMinuteAnnouncements()
         motionManager?.stopTracking()
         let motionSamples = motionManager?.consumeRecordedSamples() ?? []
-        endTime = Date()
+        endTime = effectiveEndTime
         sessionState = .complete
 
         syncIdleTimer()
@@ -255,34 +308,30 @@ extension JumpRecState {
         }
         syncLiveActivity()
 
-        if let endTime {
-            let precedingWorkoutTask = phoneWorkoutLifecycleTask
-            phoneWorkoutLifecycleTask = Task { [phoneWorkoutManager] in
-                // Wait for HealthKit startup before ending so a late start cannot leave a workout running.
-                await precedingWorkoutTask?.value
+        let precedingWorkoutTask = phoneWorkoutLifecycleTask
+        phoneWorkoutLifecycleTask = Task { [phoneWorkoutManager] in
+            // Wait for HealthKit startup before ending so a late start cannot leave a workout running.
+            await precedingWorkoutTask?.value
 
-                // Finish saving even if Done resets the completion screen first.
-                await phoneWorkoutManager.endWorkout(at: endTime)
-            }
+            // Finish saving even if Done resets the completion screen first.
+            await phoneWorkoutManager.endWorkout(at: now)
         }
 
-        if let endTime {
-            let savedSession = dataStore.saveCompletedSession(
-                startedAt: startTime,
-                endedAt: endTime,
-                jumpCount: jumpCount,
-                caloriesBurned: caloriesBurned,
-                jumpOffsets: jumps,
-                averageHeartRate: averageHeartRate,
-                peakHeartRate: peakHeartRate,
-                goalType: sessionGoalType
-            )
-            completedSession = savedSession.session
-            completedSessionAchievedRecordKinds = savedSession.achievedRecordKinds
-            #if DEBUG
-                exportMotionCSVIfNeeded(samples: motionSamples, startedAt: startTime, endedAt: endTime)
-            #endif
-        }
+        let savedSession = dataStore.saveCompletedSession(
+            startedAt: startTime,
+            endedAt: effectiveEndTime,
+            jumpCount: jumpCount,
+            caloriesBurned: caloriesBurned,
+            jumpOffsets: jumps,
+            averageHeartRate: averageHeartRate,
+            peakHeartRate: peakHeartRate,
+            goalType: sessionGoalType
+        )
+        completedSession = savedSession.session
+        completedSessionAchievedRecordKinds = savedSession.achievedRecordKinds
+        #if DEBUG
+            exportMotionCSVIfNeeded(samples: motionSamples, startedAt: startTime, endedAt: effectiveEndTime)
+        #endif
     }
 
     /// Updates scene activity to keep the idle timer in sync.
@@ -331,11 +380,11 @@ extension JumpRecState {
 
     /// Applies a newly detected jump from the local motion manager.
     func addJump(from source: MotionManager.Source) {
-        guard sessionState == .active, let startTime else { return }
+        guard sessionState == .active, startTime != nil else { return }
 
         activeMotionSource = Self.deviceSource(from: source)
         jumpCount += 1
-        jumps.append(Date().timeIntervalSince(startTime))
+        jumps.append(activeElapsed())
         finishIfGoalReached()
         guard sessionState == .active else { return }
         checkFeedbackLandmarks()
@@ -440,6 +489,8 @@ extension JumpRecState {
         caloriesBurned = 0
         startTime = nil
         endTime = nil
+        pauseStartedAt = nil
+        accumulatedPausedDuration = 0
     }
 
     // MARK: - Goal Tracking
@@ -487,11 +538,11 @@ extension JumpRecState {
 
     /// Announces elapsed minutes and finishes time-goal sessions when their duration is reached.
     private func handleMinuteLandmark() {
-        guard sessionState == .active, !isMirroredWatchSession, let startTime else {
+        guard sessionState == .active, !isMirroredWatchSession, startTime != nil else {
             return
         }
 
-        let minutesElapsed = Int(Date().timeIntervalSince(startTime)) / 60
+        let minutesElapsed = Int(activeElapsed()) / 60
         guard minutesElapsed > 0 else { return }
 
         if sessionGoalType == .time, isGoalReached(referenceDate: Date()) {
@@ -529,8 +580,8 @@ extension JumpRecState {
         case .count:
             return jumpCount >= goalValue
         case .time:
-            guard let startTime else { return false }
-            return Int(referenceDate.timeIntervalSince(startTime)) >= goalValue * 60
+            guard startTime != nil else { return false }
+            return Int(activeElapsed(at: referenceDate)) >= goalValue * 60
         @unknown default:
             return false
         }

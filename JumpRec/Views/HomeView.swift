@@ -166,7 +166,7 @@ struct HomeView: View {
     /// Builds the hero ring for the current state.
     @ViewBuilder
     private func heroRingView(diameter: CGFloat) -> some View {
-        if appState.sessionState == .active {
+        if appState.isSessionOngoing {
             ActiveWorkoutRing(appState: appState, settings: settings, diameter: diameter)
                 .transition(.identity)
         } else {
@@ -203,14 +203,14 @@ struct HomeView: View {
     /// Renders the home screen, transitioning in-place between idle readiness, countdown, and active tracking.
     var body: some View {
         NavigationStack {
-            WorkoutDashboardView(isWorkoutActive: appState.sessionState == .active) { diameter in
+            WorkoutDashboardView(isWorkoutActive: appState.isSessionOngoing) { diameter in
                 ZStack {
                     heroRingView(diameter: diameter)
                 }
                 .frame(width: diameter, height: diameter)
             } controls: {
                 ZStack {
-                    if appState.sessionState == .active {
+                    if appState.isSessionOngoing {
                         ActiveWorkoutControls(appState: appState, settings: settings, onStop: onStop)
                             .transition(.opacity.animation(reduceMotion ? nil : .easeOut(duration: 0.3)))
                     } else {
@@ -219,7 +219,7 @@ struct HomeView: View {
                     }
                 }
             }
-            .toolbarVisibility(appState.sessionState == .active ? .hidden : .visible, for: .tabBar)
+            .toolbarVisibility(appState.isSessionOngoing ? .hidden : .visible, for: .tabBar)
             // Each section controls its own animation.
             .animation(nil, value: appState.sessionState)
             .toolbar {
@@ -229,9 +229,9 @@ struct HomeView: View {
                             Text("JumpRec")
                                 .font(AppFonts.screenTitle)
                                 .foregroundStyle(AppColors.textPrimary)
-                                .offset(x: appState.sessionState == .active ? -18 : 0)
+                                .offset(x: appState.isSessionOngoing ? -18 : 0)
 
-                            if appState.sessionState == .active {
+                            if appState.isSessionOngoing {
                                 deviceSourceBadge
                                     .offset(x: 54)
                                     .transition(.opacity)
@@ -239,15 +239,15 @@ struct HomeView: View {
                         }
                         .animation(reduceMotion ? nil : .easeInOut(duration: 0.45), value: appState.sessionState)
 
-                        if appState.sessionState == .active {
+                        if appState.isSessionOngoing {
                             HStack(spacing: 4) {
-                                Image(systemName: "target")
-                                Text(activeGoalText)
+                                Image(systemName: appState.sessionState == .paused ? "pause.fill" : "target")
+                                Text(appState.sessionState == .paused ? String(localized: "PAUSED") : activeGoalText)
                                     .lineLimit(1)
                                     .contentTransition(.numericText())
                             }
                             .font(AppFonts.heroRingSubtitle)
-                            .foregroundStyle(AppColors.accent)
+                            .foregroundStyle(appState.sessionState == .paused ? AppColors.warning : AppColors.accent)
                             .fixedSize(horizontal: true, vertical: false)
                             .transition(.opacity)
                         }
@@ -447,7 +447,8 @@ private struct ActiveWorkoutRing: View {
     let diameter: CGFloat
 
     var body: some View {
-        if (appState.sessionGoalType ?? settings.goalType) == .time {
+        let isPaused = appState.sessionState == .paused
+        if (appState.sessionGoalType ?? settings.goalType) == .time, !isPaused {
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 ActiveWorkoutRingContent(appState: appState, settings: settings, now: context.date, diameter: diameter)
             }
@@ -465,16 +466,18 @@ private struct ActiveWorkoutRingContent: View {
     let diameter: CGFloat
 
     var body: some View {
+        let isPaused = appState.sessionState == .paused
         let type = appState.sessionGoalType ?? settings.goalType
         let goal = appState.sessionGoalValue ?? settings.goalCount
-        let elapsed = max(0, Int(now.timeIntervalSince(appState.startTime ?? now)))
+        let elapsed = Int(appState.activeElapsed(at: now))
         let value = type == .count ? appState.jumpCount : elapsed / 60
         // Convert before multiplying to avoid integer overflow for externally supplied goals.
         let progress = goal > 0 ? min(1, type == .count ? Double(value) / Double(goal) : Double(elapsed) / (Double(goal) * 60)) : 0
         HeroRingView(
             progress: progress,
+            color: isPaused ? AppColors.warning : nil,
             centerText: value.formatted(),
-            subtitle: type == .count ? String(format: String(localized: "/ %@ jumps"), goal.formatted()) : String(format: String(localized: "/ %lld min"), Int64(goal)),
+            subtitle: isPaused ? String(localized: "PAUSED") : (type == .count ? String(format: String(localized: "/ %@ jumps"), goal.formatted()) : String(format: String(localized: "/ %lld min"), Int64(goal))),
             diameter: diameter,
             accessibilityLabel: type == .count ? String(localized: "Jump progress") : String(localized: "Time progress"),
             accessibilityValue: type == .count ? String(format: String(localized: "%@ of %@ jumps"), value.formatted(), goal.formatted()) : String(format: String(localized: "%lld of %lld minutes"), Int64(value), Int64(goal))
@@ -491,13 +494,18 @@ private struct ActiveWorkoutControls: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
+        let isPaused = appState.sessionState == .paused
         let isCountGoal = (appState.sessionGoalType ?? settings.goalType) == .count
         let rowLayout = dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
         VStack(spacing: 20) {
             // Measure all four cards immediately so the ring's target does not shift after layout.
             VStack(spacing: 10) {
                 rowLayout {
-                    StatCardView(label: isCountGoal ? "TIME" : "JUMPS", value: isCountGoal ? "00:00" : appState.jumpCount.formatted(), timerStart: isCountGoal ? appState.startTime : nil)
+                    StatCardView(
+                        label: isCountGoal ? "TIME" : "JUMPS",
+                        value: isCountGoal ? appState.elapsedFormatted : appState.jumpCount.formatted(),
+                        timerStart: isCountGoal && !isPaused ? appState.activeTimerStart : nil
+                    )
                     StatCardView(label: "CALORIES", value: "\(Int(appState.caloriesBurned.rounded()))")
                 }
                 rowLayout {
@@ -506,11 +514,30 @@ private struct ActiveWorkoutControls: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
-            GlassSlider(text: String(localized: "STOP WORKOUT"), iconName: "stop.fill", config: .init(tint: AppColors.warning, size: 80), onProgressChanged: { _ in }, onFinished: onStop)
-                .accessibilityLabel(Text("STOP WORKOUT"))
-                .accessibilityHint(Text("Ends the current jump workout."))
-                .accessibilityAddTraits(.isButton)
-                .accessibilityAction { onStop() }
+
+            HStack(spacing: 12) {
+                Button {
+                    if isPaused {
+                        appState.resume()
+                    } else {
+                        appState.pause()
+                    }
+                } label: {
+                    Image(systemName: isPaused ? "play.fill" : "pause.fill")
+                        .font(AppFonts.largeControlIcon)
+                        .foregroundStyle(isPaused ? AppColors.accentForeground : AppColors.textPrimary)
+                        .frame(width: 64, height: 64)
+                }
+                .appGlassButton(prominent: true, tint: isPaused ? AppColors.accent : AppColors.cardSurface)
+                .buttonBorderShape(.circle)
+                .accessibilityLabel(Text(isPaused ? "Resume workout" : "Pause workout"))
+
+                GlassSlider(text: String(localized: "STOP WORKOUT"), iconName: "stop.fill", config: .init(tint: AppColors.warning, size: 80), onProgressChanged: { _ in }, onFinished: onStop)
+                    .accessibilityLabel(Text("STOP WORKOUT"))
+                    .accessibilityHint(Text("Ends the current jump workout."))
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAction { onStop() }
+            }
         }
         .padding(.bottom, 16)
     }

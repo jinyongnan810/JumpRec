@@ -111,6 +111,20 @@ final class PhoneWorkoutManager: NSObject {
         print("[PhoneWorkoutManager] Workout start request completed.")
     }
 
+    /// Pauses the active HealthKit workout session when supported.
+    func pauseWorkout() {
+        if #available(iOS 26.0, *) {
+            (workoutStore as? PhoneWorkoutStore)?.pauseWorkout()
+        }
+    }
+
+    /// Resumes a paused HealthKit workout session when supported.
+    func resumeWorkout() {
+        if #available(iOS 26.0, *) {
+            (workoutStore as? PhoneWorkoutStore)?.resumeWorkout()
+        }
+    }
+
     /// Ends and saves the active HealthKit workout.
     func endWorkout(at endDate: Date) async {
         print("[PhoneWorkoutManager] Ending workout at \(endDate)")
@@ -270,6 +284,20 @@ private final class PhoneWorkoutStore: NSObject {
         session.startActivity(with: startDate)
         try await builder.beginCollection(at: startDate)
         print("[PhoneWorkoutManager] HKWorkoutSession and builder started.")
+    }
+
+    /// Pauses the active session if it is currently running.
+    func pauseWorkout() {
+        if let session, session.state == .running {
+            session.pause()
+        }
+    }
+
+    /// Resumes the session if it is currently paused.
+    func resumeWorkout() {
+        if let session, session.state == .paused {
+            session.resume()
+        }
     }
 
     /// Ends sample collection and saves the workout, or discards a session that never started.

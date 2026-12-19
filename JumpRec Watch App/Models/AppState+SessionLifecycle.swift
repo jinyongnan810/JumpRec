@@ -77,7 +77,7 @@ extension JumpRecState {
     /// Handles a companion start request across idle, active, and finished Watch states.
     func startFromCompanion() {
         switch jumpState {
-        case .jumping:
+        case .jumping, .paused:
             resendActiveWorkoutStartToCompanion()
             return
         case .finished:
@@ -219,7 +219,7 @@ extension JumpRecState {
 
     /// Re-emits the active workout start event so the iPhone app can re-attach after a stale request.
     private func resendActiveWorkoutStartToCompanion() {
-        guard jumpState == .jumping, let startTime else { return }
+        guard isSessionOngoing, let startTime else { return }
 
         let payload = MirroredWorkoutPayload(
             kind: .started,
@@ -260,7 +260,7 @@ extension JumpRecState {
         jumpTimeAnnouncementInterval: Int = DefaultJumpTimeAnnouncementInterval,
         jumpDetectorThresholdAdjustmentPercentage: Double
     ) {
-        guard jumpState == .jumping else { return }
+        guard isSessionOngoing else { return }
 
         self.goalType = goalType
         sessionShouldSpeakJumpCountAnnouncements = shouldSpeakJumpCountAnnouncements
@@ -281,7 +281,7 @@ extension JumpRecState {
 
     /// Ends the current workout if the newly edited goal is already satisfied.
     private func endIfUpdatedGoalIsReached() {
-        guard jumpState == .jumping else { return }
+        guard isSessionOngoing else { return }
 
         switch goalType {
         case .count:
@@ -289,8 +289,8 @@ extension JumpRecState {
                 end(reason: .goalReached)
             }
         case .time:
-            guard let startTime else { return }
-            if Int(Date().timeIntervalSince(startTime)) >= goal {
+            guard startTime != nil else { return }
+            if Int(activeElapsed()) >= goal {
                 end(reason: .goalReached)
             }
         @unknown default:
@@ -298,16 +298,65 @@ extension JumpRecState {
         }
     }
 
+    /// Pauses the active Watch workout and excludes paused time from duration, pace, and break counts.
+    func pause() {
+        guard jumpState == .jumping, let startTime else { return }
+
+        let now = Date()
+        pauseStartedAt = now
+        jumpState = .paused
+        cancelMinuteAnnouncements()
+        motionManager?.pauseWorkout()
+        WKInterfaceDevice.current().play(.click)
+
+        let payload = MirroredWorkoutPayload(
+            kind: .paused,
+            startTime: startTime,
+            pausedDuration: accumulatedPausedDuration,
+            pauseStartedAt: now
+        )
+        ConnectivityManager.shared.sendWorkoutEvent(payload)
+        motionManager?.sendMirroredPayload(payload)
+    }
+
+    /// Resumes a paused Watch workout.
+    func resume() {
+        guard jumpState == .paused, let startTime else { return }
+
+        if let pauseStartedAt {
+            accumulatedPausedDuration += max(0, Date().timeIntervalSince(pauseStartedAt))
+            self.pauseStartedAt = nil
+        }
+        jumpState = .jumping
+        motionManager?.resumeWorkout()
+        startMinuteAnnouncements()
+        WKInterfaceDevice.current().play(.start)
+
+        let payload = MirroredWorkoutPayload(
+            kind: .resumed,
+            startTime: startTime,
+            pausedDuration: accumulatedPausedDuration
+        )
+        ConnectivityManager.shared.sendWorkoutEvent(payload)
+        motionManager?.sendMirroredPayload(payload)
+    }
+
     /// Ends the current watch workout and sends the finalized results to the phone.
     func end(reason: SessionEndReason) {
-        guard jumpState == .jumping else { return }
+        guard isSessionOngoing else { return }
         cancelMinuteAnnouncements()
 
         motionManager?.stopTracking()
         #if DEBUG
             let motionSamples = motionManager?.consumeRecordedSamples() ?? []
         #endif
-        endTime = Date()
+        let now = Date()
+        if let pauseStartedAt {
+            accumulatedPausedDuration += max(0, now.timeIntervalSince(pauseStartedAt))
+            self.pauseStartedAt = nil
+        }
+        let effectiveEnd = startTime.map { $0.addingTimeInterval(activeElapsed(at: now)) } ?? now
+        endTime = effectiveEnd
         let doubleUndersCount = motionManager?.doubleUndersCount
             ?? SessionMetricsCalculator.doubleUndersCount(from: jumps)
         WKInterfaceDevice.current().play(.stop)
@@ -320,17 +369,18 @@ extension JumpRecState {
             MirroredWorkoutPayload(
                 kind: .ended,
                 startTime: startTime,
-                endTime: endTime,
-                doubleUndersCount: doubleUndersCount
+                endTime: effectiveEnd,
+                doubleUndersCount: doubleUndersCount,
+                pausedDuration: accumulatedPausedDuration
             )
         )
 
         jumpState = .finished
 
-        guard let startTime, let endTime else { return }
+        guard let startTime else { return }
         ConnectivityManager.shared.sendCompletedSession(
             startedAt: startTime,
-            endedAt: endTime,
+            endedAt: effectiveEnd,
             jumpCount: jumpCount,
             caloriesBurned: energyBurned,
             jumpOffsets: jumps,
@@ -340,7 +390,7 @@ extension JumpRecState {
             goalType: goalType
         )
         #if DEBUG
-            exportMotionCSVIfNeeded(samples: motionSamples, startedAt: startTime, endedAt: endTime)
+            exportMotionCSVIfNeeded(samples: motionSamples, startedAt: startTime, endedAt: effectiveEnd)
         #endif
 
         print("end finished")
@@ -374,13 +424,14 @@ extension JumpRecState {
 
     // MARK: - Goal Tracking
 
-    /// Adds newly detected jumps to the active session using the sensor-derived offset.
-    func addJump(by: Int, jumpOffset: TimeInterval) {
+    /// Adds newly detected jumps to the active session using active elapsed time (excluding pauses).
+    func addJump(by: Int, jumpOffset _: TimeInterval) {
         guard jumpState == .jumping, startTime != nil else { return }
+        let adjustedOffset = activeElapsed()
         let before = jumpCount
         jumpCount += by
-        jumps.append(jumpOffset)
-        motionManager?.recordJump(jumpCount: jumpCount, jumpOffset: jumpOffset)
+        jumps.append(adjustedOffset)
+        motionManager?.recordJump(jumpCount: jumpCount, jumpOffset: adjustedOffset)
         checkJumpLandmark(before: before, after: jumpCount)
     }
 
@@ -435,8 +486,8 @@ extension JumpRecState {
 
     /// Announces elapsed minutes for every session and ends timed sessions when needed.
     private func handleMinuteLandmark() {
-        guard jumpState == .jumping, let startTime else { return }
-        let minutesElapsed = Int(Date().timeIntervalSince(startTime)) / 60
+        guard jumpState == .jumping, startTime != nil else { return }
+        let minutesElapsed = Int(activeElapsed()) / 60
         if minutesElapsed <= 0 { return }
         if goalType == .time, minutesElapsed * 60 >= goal {
             end(reason: .goalReached)
@@ -463,5 +514,7 @@ extension JumpRecState {
         energyBurned = 0
         endTime = nil
         startTime = nil
+        pauseStartedAt = nil
+        accumulatedPausedDuration = 0
     }
 }

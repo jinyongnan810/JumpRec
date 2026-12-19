@@ -11,6 +11,8 @@ enum SessionState {
     case starting
     /// A session is currently active.
     case active
+    /// A session is temporarily paused and excludes paused time from metrics.
+    case paused
     /// The latest session has finished and is showing results.
     case complete
 }

@@ -27,6 +27,12 @@ import Foundation
             public var goalProgress: Double?
             /// Latest heart rate in beats per minute when available.
             public var heartRate: Int?
+            /// Indicates whether the active workout is currently paused.
+            public var isPaused: Bool?
+            /// Frozen active elapsed seconds displayed while paused.
+            public var pausedElapsedSeconds: Int?
+            /// Effective timer start shifted forward by accumulated pause time.
+            public var activeTimerStart: Date?
             /// The timestamp when the session ended, if available.
             public var endedAt: Date?
 
@@ -39,7 +45,10 @@ import Foundation
                 endedAt: Date? = nil,
                 goalSummary: String? = nil,
                 goalProgress: Double? = nil,
-                heartRate: Int? = nil
+                heartRate: Int? = nil,
+                isPaused: Bool? = nil,
+                pausedElapsedSeconds: Int? = nil,
+                activeTimerStart: Date? = nil
             ) {
                 self.goalSummary = goalSummary
                 self.jumpCount = jumpCount
@@ -48,6 +57,9 @@ import Foundation
                 self.sourceLabel = sourceLabel
                 self.goalProgress = goalProgress
                 self.heartRate = heartRate
+                self.isPaused = isPaused
+                self.pausedElapsedSeconds = pausedElapsedSeconds
+                self.activeTimerStart = activeTimerStart
                 self.endedAt = endedAt
             }
         }

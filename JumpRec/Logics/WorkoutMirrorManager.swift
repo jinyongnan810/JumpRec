@@ -46,15 +46,29 @@ final class WorkoutMirrorManager: NSObject {
 
     /// Uses the attached workout when WatchConnectivity cannot deliver a stop.
     func sendStopSessionCommand() {
+        sendCommand("stopWorkout")
+    }
+
+    /// Uses the attached workout when WatchConnectivity cannot deliver a pause.
+    func sendPauseSessionCommand() {
+        sendCommand("pauseWorkout")
+    }
+
+    /// Uses the attached workout when WatchConnectivity cannot deliver a resume.
+    func sendResumeSessionCommand() {
+        sendCommand("resumeWorkout")
+    }
+
+    private func sendCommand(_ command: String) {
         guard let mirroredSession else {
-            print("[WorkoutMirrorManager] No mirrored session available for stop command")
+            print("[WorkoutMirrorManager] No mirrored session available for \(command) command")
             return
         }
-        mirroredSession.sendToRemoteWorkoutSession(data: Data("stopWorkout".utf8)) { success, error in
+        mirroredSession.sendToRemoteWorkoutSession(data: Data(command.utf8)) { success, error in
             if let error {
-                print("[WorkoutMirrorManager] Failed to send stop command: \(error)")
+                print("[WorkoutMirrorManager] Failed to send \(command) command: \(error)")
             } else if !success {
-                print("[WorkoutMirrorManager] Stop command was not delivered")
+                print("[WorkoutMirrorManager] \(command) command was not delivered")
             }
         }
     }

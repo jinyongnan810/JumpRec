@@ -35,19 +35,20 @@ struct JumpingView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var displaySize = AppFonts.watchMetricValueBaseSize
 
     var body: some View {
+        let isPaused = appState.jumpState == .paused
         NavigationStack {
             VStack(spacing: 4) {
-                Text("JUMPS")
+                Text(isPaused ? "PAUSED" : "JUMPS")
                     .font(AppFonts.watchMetricLabel)
                     .tracking(2)
-                    .foregroundStyle(AppColors.textMuted)
+                    .foregroundStyle(isPaused ? AppColors.warning : AppColors.textMuted)
 
                 Text("\(appState.jumpCount)")
                     .font(AppFonts.monospaced(displaySize, weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     // Dim bright saturated cyan to neutral textPrimary in AOD mode to reduce OLED subpixel draw.
-                    .foregroundStyle(isLuminanceReduced ? AppColors.textPrimary : AppColors.accent)
+                    .foregroundStyle(isLuminanceReduced ? AppColors.textPrimary : (isPaused ? AppColors.warning : AppColors.accent))
                     .accessibilityLabel(Text("Jumps"))
                     .accessibilityValue(Text(appState.jumpCount.formatted()))
 
@@ -55,7 +56,8 @@ struct JumpingView: View {
                     goalType: appState.goalType,
                     goal: appState.goal,
                     jumpCount: appState.jumpCount,
-                    startTime: appState.startTime,
+                    activeTimerStart: appState.activeTimerStart,
+                    pausedElapsed: isPaused ? appState.activeElapsed() : nil,
                     isLuminanceReduced: isLuminanceReduced
                 )
                 .padding(.top, 2)
@@ -63,9 +65,12 @@ struct JumpingView: View {
                 Spacer()
 
                 HStack {
-                    TimerView(startTime: appState.startTime ?? Date())
-                        .font(AppFonts.watchMetricDetail)
-                        .foregroundStyle(AppColors.textSecondary)
+                    TimerView(
+                        startTime: appState.activeTimerStart ?? Date(),
+                        frozenText: isPaused ? appState.elapsedFormatted : nil
+                    )
+                    .font(AppFonts.watchMetricDetail)
+                    .foregroundStyle(AppColors.textSecondary)
 
                     Spacer()
 
@@ -82,22 +87,43 @@ struct JumpingView: View {
                     .accessibilityValue(Text(heartRateAccessibilityValue))
                 }
 
-                // Stop button
-                Button {
-                    appState.end(reason: .manualStop)
-                } label: {
-                    Text("STOP")
-                        .font(AppFonts.watchMetricCompact)
-                        .tracking(1)
-                        .foregroundStyle(isLuminanceReduced ? AppColors.textMuted : AppColors.textPrimary)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                        // Replace large saturated red background block with dark muted surface during wrist-down state.
-                        .background(isLuminanceReduced ? AppColors.cardSurface : AppColors.danger)
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                // Pause/Resume and Stop controls
+                HStack(spacing: 6) {
+                    Button {
+                        if isPaused {
+                            appState.resume()
+                        } else {
+                            appState.pause()
+                        }
+                    } label: {
+                        Image(systemName: isPaused ? "play.fill" : "pause.fill")
+                            .font(AppFonts.watchMetricCompact)
+                            .foregroundStyle(isLuminanceReduced ? AppColors.textMuted : (isPaused ? AppColors.accentForeground : AppColors.textPrimary))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                            .background(isLuminanceReduced ? AppColors.cardSurface : (isPaused ? AppColors.accent : AppColors.cardSurface))
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(isLuminanceReduced)
+                    .accessibilityLabel(Text(isPaused ? "Resume" : "Pause"))
+
+                    Button {
+                        appState.end(reason: .manualStop)
+                    } label: {
+                        Text("STOP")
+                            .font(AppFonts.watchMetricCompact)
+                            .tracking(1)
+                            .foregroundStyle(isLuminanceReduced ? AppColors.textMuted : AppColors.textPrimary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                            // Replace large saturated red background block with dark muted surface during wrist-down state.
+                            .background(isLuminanceReduced ? AppColors.cardSurface : AppColors.danger)
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(isLuminanceReduced)
                 }
-                .buttonStyle(.plain)
-                .disabled(isLuminanceReduced)
             }
             .padding(.horizontal, 4)
             .toolbar {
@@ -139,14 +165,19 @@ private struct WatchGoalProgressBar: View {
     let goalType: GoalType
     let goal: Int
     let jumpCount: Int
-    let startTime: Date?
+    let activeTimerStart: Date?
+    let pausedElapsed: TimeInterval?
     let isLuminanceReduced: Bool
 
     var body: some View {
         if goal > 0 {
-            if goalType == .time, let startTime {
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    bar(progress: min(1, max(0, context.date.timeIntervalSince(startTime) / Double(goal))))
+            if goalType == .time {
+                if let pausedElapsed {
+                    bar(progress: min(1, max(0, pausedElapsed / Double(goal))))
+                } else if let activeTimerStart {
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        bar(progress: min(1, max(0, context.date.timeIntervalSince(activeTimerStart) / Double(goal))))
+                    }
                 }
             } else {
                 bar(progress: min(1, max(0, Double(jumpCount) / Double(goal))))

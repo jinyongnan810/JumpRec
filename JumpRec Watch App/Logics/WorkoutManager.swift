@@ -238,6 +238,20 @@ final class WorkoutManager: NSObject {
         }
     }
 
+    /// Pauses the active HealthKit workout session when running.
+    func pauseWorkout() {
+        if let session, session.state == .running {
+            session.pause()
+        }
+    }
+
+    /// Resumes the paused HealthKit workout session.
+    func resumeWorkout() {
+        if let session, session.state == .paused {
+            session.resume()
+        }
+    }
+
     /// Ends the workout, sends final mirrored metrics, and saves it to HealthKit.
     func stopWorkout() {
         workoutGeneration = UUID()
@@ -549,7 +563,7 @@ final class WorkoutManager: NSObject {
     }
 
     /// Encodes and sends a mirrored workout payload to the iPhone app.
-    private func sendPayload(_ payload: MirroredWorkoutPayload) {
+    func sendPayload(_ payload: MirroredWorkoutPayload) {
         guard isMirroringActive, let session else { return }
 
         do {
@@ -573,10 +587,19 @@ extension WorkoutManager: HKWorkoutSessionDelegate {
     nonisolated func workoutSession(_ workoutSession: HKWorkoutSession,
                                     didReceiveDataFromRemoteWorkoutSession data: [Data])
     {
-        guard data.contains(Data("stopWorkout".utf8)) else { return }
+        let shouldStop = data.contains(Data("stopWorkout".utf8))
+        let shouldPause = data.contains(Data("pauseWorkout".utf8))
+        let shouldResume = data.contains(Data("resumeWorkout".utf8))
+        guard shouldStop || shouldPause || shouldResume else { return }
         Task { @MainActor [weak self] in
             guard self?.session === workoutSession else { return }
-            JumpRecState.shared.end(reason: .manualStop)
+            if shouldStop {
+                JumpRecState.shared.end(reason: .manualStop)
+            } else if shouldPause {
+                JumpRecState.shared.pause()
+            } else if shouldResume {
+                JumpRecState.shared.resume()
+            }
         }
     }
 

@@ -532,14 +532,28 @@ final class ConnectivityManager: NSObject, WCSessionDelegate {
 
     /// Requests Watch to end the mirrored workout and return its final metrics.
     func sendStopSessionCommand(onDeliveryFailure: @escaping @MainActor @Sendable () -> Void) {
+        sendSessionAction("stopWorkout", onDeliveryFailure: onDeliveryFailure)
+    }
+
+    /// Requests Watch to pause the mirrored workout.
+    func sendPauseSessionCommand(onDeliveryFailure: @escaping @MainActor @Sendable () -> Void) {
+        sendSessionAction("pauseWorkout", onDeliveryFailure: onDeliveryFailure)
+    }
+
+    /// Requests Watch to resume the mirrored workout.
+    func sendResumeSessionCommand(onDeliveryFailure: @escaping @MainActor @Sendable () -> Void) {
+        sendSessionAction("resumeWorkout", onDeliveryFailure: onDeliveryFailure)
+    }
+
+    private func sendSessionAction(_ action: String, onDeliveryFailure: @escaping @MainActor @Sendable () -> Void) {
         guard session.isReachable else {
-            print("[WatchConnectivityManager] Watch is not reachable to receive stop command")
+            print("[WatchConnectivityManager] Watch is not reachable to receive \(action) command")
             onDeliveryFailure()
             return
         }
-        let payload: [String: Any] = ["action": "stopWorkout"]
+        let payload: [String: Any] = ["action": action]
         session.sendMessage(payload, replyHandler: nil) { error in
-            print("[WatchConnectivityManager] Failed to send stop workout message: \(error.localizedDescription)")
+            print("[WatchConnectivityManager] Failed to send \(action) message: \(error.localizedDescription)")
             Task { @MainActor in
                 onDeliveryFailure()
             }

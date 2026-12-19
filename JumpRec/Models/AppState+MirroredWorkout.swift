@@ -17,6 +17,10 @@ extension JumpRecState {
             applyMirroredJump(payload)
         case .metrics:
             applyMirroredMetrics(payload)
+        case .paused:
+            applyMirroredPaused(payload)
+        case .resumed:
+            applyMirroredResumed(payload)
         case .ended:
             applyMirroredEnding(payload)
         @unknown default:
@@ -26,12 +30,16 @@ extension JumpRecState {
 
     /// Handles the mirrored session ending without a final payload.
     func handleMirroredSessionEnded(startedAt: Date?) {
-        guard isMirroredWatchSession, sessionState == .active,
+        guard isMirroredWatchSession, isSessionOngoing,
               let startedAt, let startTime,
               abs(startTime.timeIntervalSince(startedAt)) < 0.001
         else { return }
         cancelMinuteAnnouncements()
-        endTime = endTime ?? Date()
+        if let pauseStartedAt {
+            accumulatedPausedDuration += max(0, Date().timeIntervalSince(pauseStartedAt))
+            self.pauseStartedAt = nil
+        }
+        endTime = endTime ?? startTime.addingTimeInterval(activeElapsed())
         sessionState = .complete
         syncIdleTimer()
         syncLiveActivity()
@@ -57,6 +65,8 @@ extension JumpRecState {
         cancelMinuteAnnouncements()
         startTime = startedAt
         endTime = endedAt
+        pauseStartedAt = nil
+        accumulatedPausedDuration = 0
         self.jumpCount = jumpCount
         jumps = jumpOffsets
         self.caloriesBurned = caloriesBurned
@@ -160,6 +170,32 @@ extension JumpRecState {
         syncLiveActivity()
     }
 
+    /// Applies a mirrored pause event from Apple Watch.
+    private func applyMirroredPaused(_ payload: MirroredWorkoutPayload) {
+        guard isMirroredWatchSession, sessionState == .active else { return }
+        if let pausedDuration = payload.pausedDuration {
+            accumulatedPausedDuration = pausedDuration
+        }
+        pauseStartedAt = payload.pauseStartedAt ?? Date()
+        sessionState = .paused
+        syncIdleTimer()
+        syncLiveActivity()
+    }
+
+    /// Applies a mirrored resume event from Apple Watch.
+    private func applyMirroredResumed(_ payload: MirroredWorkoutPayload) {
+        guard isMirroredWatchSession, sessionState == .paused else { return }
+        if let pausedDuration = payload.pausedDuration {
+            accumulatedPausedDuration = pausedDuration
+        } else if let pauseStartedAt {
+            accumulatedPausedDuration += max(0, Date().timeIntervalSince(pauseStartedAt))
+        }
+        pauseStartedAt = nil
+        sessionState = .active
+        syncIdleTimer()
+        syncLiveActivity()
+    }
+
     /// Applies the mirrored workout end state from Apple Watch.
     private func applyMirroredEnding(_ payload: MirroredWorkoutPayload) {
         guard isMirroredWatchSession else { return }
@@ -168,6 +204,10 @@ extension JumpRecState {
         { return }
 
         cancelMinuteAnnouncements()
+        if let pausedDuration = payload.pausedDuration {
+            accumulatedPausedDuration = pausedDuration
+        }
+        pauseStartedAt = nil
         endTime = payload.endTime ?? Date()
         if let doubleUndersCount = payload.doubleUndersCount {
             self.doubleUndersCount = doubleUndersCount

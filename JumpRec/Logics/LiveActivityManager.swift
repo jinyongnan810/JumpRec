@@ -30,6 +30,9 @@ import Foundation
             caloriesBurned: Double,
             averageRate: Int,
             heartRate: Int? = nil,
+            isPaused: Bool = false,
+            pausedElapsedSeconds: Int? = nil,
+            activeTimerStart: Date? = nil,
             sourceLabel: String
         ) async {
             guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
@@ -46,7 +49,10 @@ import Foundation
                     sourceLabel: sourceLabel,
                     goalSummary: goalSummary,
                     goalProgress: goalProgress,
-                    heartRate: heartRate
+                    heartRate: heartRate,
+                    isPaused: isPaused,
+                    pausedElapsedSeconds: pausedElapsedSeconds,
+                    activeTimerStart: activeTimerStart
                 ),
                 staleDate: Date().addingTimeInterval(120),
                 relevanceScore: 100
@@ -139,6 +145,9 @@ import Foundation
             caloriesBurned _: Double,
             averageRate _: Int,
             heartRate _: Int? = nil,
+            isPaused _: Bool = false,
+            pausedElapsedSeconds _: Int? = nil,
+            activeTimerStart _: Date? = nil,
             sourceLabel _: String
         ) async {}
 

@@ -76,6 +76,10 @@ final class JumpRecState: NSObject, @unchecked Sendable {
     var sessionJumpCountAnnouncementInterval = DefaultJumpCountAnnouncementInterval
     /// Number of minutes between spoken time announcements for the active session.
     var sessionJumpTimeAnnouncementInterval = DefaultJumpTimeAnnouncementInterval
+    /// Stores the timestamp when the current pause began, if paused.
+    var pauseStartedAt: Date?
+    /// Accumulates total paused duration in seconds for the current session.
+    var accumulatedPausedDuration: TimeInterval = 0
     /// Stores the saved session shown on the completion screen.
     var completedSession: JumpSession?
     /// Stores personal record kinds newly achieved by the completed session.
@@ -189,7 +193,7 @@ final class JumpRecState: NSObject, @unchecked Sendable {
         }
         phoneWorkoutManager.onMetricsUpdated = { [weak self] caloriesBurned, heartRate, averageHeartRate, peakHeartRate in
             guard let self else { return }
-            guard sessionState == .active, !isMirroredWatchSession else { return }
+            guard sessionState == .active || sessionState == .paused, !isMirroredWatchSession else { return }
 
             self.caloriesBurned = caloriesBurned
             self.heartRate = heartRate
@@ -242,11 +246,27 @@ final class JumpRecState: NSObject, @unchecked Sendable {
 
     // MARK: - Derived Values
 
-    /// Returns the current session duration in seconds.
-    var durationSeconds: Int {
+    /// Indicates whether a workout is currently running or paused.
+    var isSessionOngoing: Bool {
+        sessionState == .active || sessionState == .paused
+    }
+
+    /// Timer anchor shifted forward by accumulated pause time so system timer text matches active duration.
+    var activeTimerStart: Date? {
+        guard let startTime else { return nil }
+        return startTime.addingTimeInterval(accumulatedPausedDuration)
+    }
+
+    /// Returns active elapsed seconds excluding paused time.
+    func activeElapsed(at date: Date = Date()) -> TimeInterval {
         guard let startTime else { return 0 }
-        let end = endTime ?? Date()
-        return max(0, Int(end.timeIntervalSince(startTime)))
+        let effectiveEnd = pauseStartedAt ?? endTime ?? date
+        return max(0, effectiveEnd.timeIntervalSince(startTime) - accumulatedPausedDuration)
+    }
+
+    /// Returns the current session duration in seconds, excluding paused time.
+    var durationSeconds: Int {
+        Int(activeElapsed())
     }
 
     /// Returns the current session duration formatted as `mm:ss`.
