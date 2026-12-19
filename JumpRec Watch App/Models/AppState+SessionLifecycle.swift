@@ -378,6 +378,7 @@ extension JumpRecState {
         jumpState = .finished
 
         guard let startTime else { return }
+        WidgetSnapshotStore.recordCompletedWorkout(jumpCount: jumpCount, at: effectiveEnd)
         ConnectivityManager.shared.sendCompletedSession(
             startedAt: startTime,
             endedAt: effectiveEnd,

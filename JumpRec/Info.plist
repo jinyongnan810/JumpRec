@@ -12,6 +12,17 @@
 	<string>JumpRec reads workout data to mirror active Apple Watch sessions on iPhone.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>JumpRec saves workout sessions so your Apple Watch activity appears on iPhone.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.kinn.JumpRec</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>jumprec</string>
+			</array>
+		</dict>
+	</array>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>

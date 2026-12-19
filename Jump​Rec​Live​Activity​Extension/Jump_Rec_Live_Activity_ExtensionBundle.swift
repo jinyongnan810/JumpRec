@@ -10,5 +10,6 @@ import WidgetKit
 struct JumpRecLiveActivityBundle: WidgetBundle {
     var body: some Widget {
         JumpRecLiveActivityWidget()
+        JumpRecHomeWidget()
     }
 }

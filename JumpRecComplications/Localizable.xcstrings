@@ -1,8 +1,92 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ jumps" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 回"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@회"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 次"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 下"
+          }
+        }
+      }
+    },
+    "%lld this week" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今週 %lld 回"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이번 주 %lld회"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本周 %lld 次"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本週 %lld 次"
+          }
+        }
+      }
+    },
     "JumpRec" : {
       "shouldTranslate" : false
+    },
+    "JumpRec: %@ jumps today" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JumpRec: 今日は %@ 回"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JumpRec: 오늘 %@회"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JumpRec：今日 %@ 次"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JumpRec：今日 %@ 下"
+          }
+        }
+      }
     },
     "Open JumpRec" : {
       "localizations" : {
@@ -33,6 +117,7 @@
       }
     },
     "Open JumpRec to start a jump rope workout." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -56,6 +141,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開啟 JumpRec，開始跳繩運動吧。"
+          }
+        }
+      }
+    },
+    "See today's jumps and weekly workouts, or open JumpRec." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日のジャンプ回数と今週のワークアウトを表示し、JumpRec を開きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘의 점프 횟수와 주간 운동을 확인하거나 JumpRec을 엽니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看今日跳跃次数和本周锻炼，或打开 JumpRec。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看今日跳躍次數和本週訓練，或開啟 JumpRec。"
           }
         }
       }

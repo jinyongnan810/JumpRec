@@ -72,6 +72,7 @@ struct ContentView: View {
             // Warm up speech on first appearance to reduce the first workout cue's delay.
             appState.warmUpSpeechSynthesizerIfNeeded()
             dataStore.refreshCloudDiagnostics()
+            dataStore.refreshWidgetSnapshot()
             refreshQuotaAndEntitlements()
             syncSettingsToWatch()
             processPendingIntentStartIfNeeded()
@@ -80,6 +81,7 @@ struct ContentView: View {
             appState.updateSceneActive(newValue == .active)
             if newValue == .active {
                 dataStore.refreshCloudDiagnostics()
+                dataStore.refreshWidgetSnapshot()
                 refreshQuotaAndEntitlements()
                 syncSettingsToWatch()
                 processPendingIntentStartIfNeeded()

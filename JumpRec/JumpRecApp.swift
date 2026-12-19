@@ -23,6 +23,16 @@ struct JumpRecApp: App {
             ContentView()
                 .modelContainer(dataStore.modelContainer)
                 .environment(dataStore)
+                .onOpenURL { url in
+                    guard url.scheme == "jumprec", url.host == "start" else { return }
+                    let settings = JumpRecSettings()
+                    let request = JumpRecState.WorkoutStartRequest(type: settings.goalType, value: settings.goalCount)
+                    if let current = JumpRecState.current, current.sessionState == .idle {
+                        current.requestedStartGoal = request
+                    } else {
+                        JumpRecState.pendingStartGoal = (type: request.type, value: request.value)
+                    }
+                }
         }
     }
 }

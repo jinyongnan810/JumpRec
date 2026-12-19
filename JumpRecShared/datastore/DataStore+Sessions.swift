@@ -83,6 +83,7 @@ public extension MyDataStore {
             markUnseenPersonalRecordUpdates(updatedRecordKinds)
         }
         saveContextIfNeeded()
+        refreshWidgetSnapshot()
 
         print("inserted session and encoded rate series")
         print("session: \(session)")
@@ -135,6 +136,44 @@ public extension MyDataStore {
             await SessionAICommentGenerator.generateIfNeeded(for: session, in: modelContext)
         }
         return SavedSessionResult(session: session, achievedRecordKinds: achievedRecordKinds)
+    }
+
+    /// Recomputes today's and this week's stats for widgets and Watch complications.
+    func refreshWidgetSnapshot(referenceDate: Date = .now) {
+        let calendar = Calendar.current
+        let startOfToday = calendar.startOfDay(for: referenceDate)
+        let weekInterval = calendar.dateInterval(of: .weekOfYear, for: referenceDate)
+        let fetchStart = min(startOfToday, weekInterval?.start ?? startOfToday)
+
+        let descriptor = FetchDescriptor<JumpSession>(
+            predicate: #Predicate { session in
+                session.startedAt >= fetchStart
+            }
+        )
+        let recentSessions = (try? modelContext.fetch(descriptor)) ?? []
+
+        var todayJumps = 0
+        var weekWorkouts = 0
+        var weekJumps = 0
+
+        for session in recentSessions {
+            if session.startedAt >= startOfToday {
+                todayJumps += session.jumpCount
+            }
+            if let weekInterval, session.startedAt >= weekInterval.start, session.startedAt < weekInterval.end {
+                weekWorkouts += 1
+                weekJumps += session.jumpCount
+            }
+        }
+
+        WidgetSnapshotStore.save(
+            WidgetSnapshot(
+                todayJumps: todayJumps,
+                weekWorkouts: weekWorkouts,
+                weekJumps: weekJumps,
+                updatedAt: referenceDate
+            )
+        )
     }
 
     @discardableResult
