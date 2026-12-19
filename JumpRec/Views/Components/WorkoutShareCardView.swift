@@ -174,7 +174,7 @@ struct WorkoutShareButton: View {
 }
 
 /// Deterministic vector line path for `ImageRenderer` snapshots.
-private struct RateSparklineShape: Shape {
+private nonisolated struct RateSparklineShape: Shape {
     let samples: [RateSamplePoint]
 
     func path(in rect: CGRect) -> Path {
@@ -203,7 +203,7 @@ private struct RateSparklineShape: Shape {
 }
 
 /// Closed fill path underneath the rate sparkline.
-private struct RateSparklineFillShape: Shape {
+private nonisolated struct RateSparklineFillShape: Shape {
     let samples: [RateSamplePoint]
 
     func path(in rect: CGRect) -> Path {

@@ -27,13 +27,13 @@ public let DefaultJumpCount: Int64 = 1000
 /// Default time goal used for new installs and resets.
 public let DefaultJumpTime: Int64 = 10
 /// Default spoken milestone interval for jump counts.
-public let DefaultJumpCountAnnouncementInterval = 100
+public nonisolated let DefaultJumpCountAnnouncementInterval = 100
 /// Supported spoken milestone intervals for jump counts.
-public let SupportedJumpCountAnnouncementIntervals = [100, 250, 500]
+public nonisolated let SupportedJumpCountAnnouncementIntervals = [100, 250, 500]
 /// Default spoken announcement interval for elapsed minutes.
-public let DefaultJumpTimeAnnouncementInterval = 1
+public nonisolated let DefaultJumpTimeAnnouncementInterval = 1
 /// Supported spoken announcement intervals for elapsed minutes.
-public let SupportedJumpTimeAnnouncementIntervals = [1, 2, 5]
+public nonisolated let SupportedJumpTimeAnnouncementIntervals = [1, 2, 5]
 /// Default relative threshold adjustment for jump detection.
 public let DefaultJumpDetectorThresholdAdjustmentPercentage = 0.0
 /// Lowest supported relative threshold adjustment for jump detection.
