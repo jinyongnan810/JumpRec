@@ -663,6 +663,18 @@ private struct YearSessionsList: View {
         }
     }
 
+    /// Total jumps grouped by month index (0 = January, 11 = December).
+    private var monthlyJumps: [Int] {
+        var totals = Array(repeating: 0, count: 12)
+        for session in sessions {
+            let month = calendar.component(.month, from: session.startedAt)
+            if (1 ... 12).contains(month) {
+                totals[month - 1] += session.jumpCount
+            }
+        }
+        return totals
+    }
+
     var body: some View {
         List {
             Section {
@@ -670,6 +682,7 @@ private struct YearSessionsList: View {
                     year: yearNumber,
                     totalJumps: totalJumps,
                     workoutCount: sessions.count,
+                    monthlyJumps: monthlyJumps,
                     onPreviousYear: onPreviousYear,
                     onNextYear: onNextYear
                 )
