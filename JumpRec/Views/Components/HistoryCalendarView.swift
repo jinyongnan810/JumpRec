@@ -59,9 +59,16 @@ struct HistoryCalendarView: View {
         return nil
     }
 
+    /// Signed number of months between the current month and the displayed month.
+    private var monthOffsetFromCurrent: Int {
+        let nowComps = calendar.dateComponents([.year, .month], from: Date())
+        guard let nowYear = nowComps.year, let nowMonth = nowComps.month else { return 0 }
+        return (year - nowYear) * 12 + (month - nowMonth)
+    }
+
     /// Whether the calendar is showing a month other than the current month.
     private var isViewingOtherMonth: Bool {
-        todayDay == nil
+        monthOffsetFromCurrent != 0
     }
 
     /// Whether a given day is in the future
@@ -97,21 +104,9 @@ struct HistoryCalendarView: View {
 
                 Spacer()
 
-                VStack(spacing: 2) {
-                    Text(monthTitle)
-                        .font(AppFonts.cardTitle)
-                        .foregroundStyle(AppColors.textPrimary)
-
-                    if isViewingOtherMonth, let onJumpToToday {
-                        Button(action: onJumpToToday) {
-                            Text("Today")
-                                .font(AppFonts.bodySmall)
-                                .foregroundStyle(AppColors.accent)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityHint(Text("Returns to the current month."))
-                    }
-                }
+                Text(monthTitle)
+                    .font(AppFonts.cardTitle)
+                    .foregroundStyle(AppColors.textPrimary)
 
                 Spacer()
 
@@ -171,6 +166,30 @@ struct HistoryCalendarView: View {
                         }
                     }
                 }
+            }
+            if isViewingOtherMonth, let onJumpToToday {
+                Button(action: onJumpToToday) {
+                    HStack(spacing: 6) {
+                        if monthOffsetFromCurrent > 0 {
+                            Image(systemName: "arrow.uturn.backward")
+                                .font(AppFonts.badgeIconLabel)
+                        }
+
+                        Text("This Month")
+                            .font(AppFonts.smallActionLabel)
+
+                        if monthOffsetFromCurrent < 0 {
+                            Image(systemName: "arrow.uturn.forward")
+                                .font(AppFonts.badgeIconLabel)
+                        }
+                    }
+                    .foregroundStyle(AppColors.accent)
+                }
+                .appGlassButton(tint: AppColors.accent)
+                .buttonBorderShape(.capsule)
+                .controlSize(.small)
+                .accessibilityHint(Text("Returns to the current month."))
+                .padding(.top, 2)
             }
         }
         .padding(16)
@@ -358,8 +377,13 @@ private struct HistoryCalendarDayCellView: View {
 
 /// Interactive calendar preview with month navigation and sample jump counts.
 private struct HistoryCalendarInteractivePreview: View {
-    @State private var displayedMonth = Date()
+    @State private var displayedMonth: Date
     @State private var selectedDay: Int?
+
+    init(initialMonthOffset: Int = 0) {
+        let initialDate = Calendar.current.date(byAdding: .month, value: initialMonthOffset, to: Date()) ?? Date()
+        _displayedMonth = State(initialValue: initialDate)
+    }
 
     /// The calendar used for date calculations.
     private var calendar: Calendar { Calendar.current }
@@ -435,8 +459,18 @@ private struct HistoryCalendarInteractivePreview: View {
         .preferredColorScheme(.dark)
 }
 
+#Preview("Previous Month") {
+    HistoryCalendarInteractivePreview(initialMonthOffset: -1)
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Next Month") {
+    HistoryCalendarInteractivePreview(initialMonthOffset: 1)
+        .preferredColorScheme(.dark)
+}
+
 #Preview("Japanese Locale") {
-    HistoryCalendarInteractivePreview()
+    HistoryCalendarInteractivePreview(initialMonthOffset: -1)
         .environment(\.locale, Locale(identifier: "ja"))
         .preferredColorScheme(.dark)
 }
