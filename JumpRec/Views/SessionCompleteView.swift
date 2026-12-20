@@ -121,7 +121,7 @@ struct SessionCompleteView: View {
                             caloriesText: summary.formattedCalories,
                             averageRateText: summary.formattedAverageRate(),
                             rateSamples: samples,
-                            hasNewRecord: !achievedRecordKinds.isEmpty
+                            detailStats: WorkoutShareDetailStat.items(for: summary, derivedMetrics: metrics)
                         )
                         .labelStyle(.iconOnly)
                         .appGlassButton()

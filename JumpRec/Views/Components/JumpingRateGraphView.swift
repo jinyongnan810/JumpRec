@@ -10,10 +10,19 @@ import SwiftUI
 struct JumpingRateGraphView: View {
     /// The rate samples used to render the chart.
     let samples: [RateSamplePoint]
+    /// The accent color used for the chart line and area fill.
+    let accentColor: Color
 
     /// Chart snapshot rebuilt when samples change and reused by axis labels.
-    @State private var prepared = PreparedRateChart(samples: [])
+    @State private var prepared: PreparedRateChart
     private let gridLineColor = Color(hex: 0x0F172A)
+
+    /// Creates a rate graph with an initial chart snapshot ready for immediate rendering (including `ImageRenderer`).
+    init(samples: [RateSamplePoint], accentColor: Color = AppColors.accent) {
+        self.samples = samples
+        self.accentColor = accentColor
+        _prepared = State(initialValue: PreparedRateChart(samples: samples))
+    }
 
     // MARK: - View
 
@@ -38,8 +47,8 @@ struct JumpingRateGraphView: View {
                     .foregroundStyle(
                         LinearGradient(
                             colors: [
-                                AppColors.accent.opacity(0.2),
-                                AppColors.accent.opacity(0.0),
+                                accentColor.opacity(0.2),
+                                accentColor.opacity(0.0),
                             ],
                             startPoint: .top,
                             endPoint: .bottom
@@ -52,7 +61,7 @@ struct JumpingRateGraphView: View {
                     )
                     .interpolationMethod(.catmullRom)
                     .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                    .foregroundStyle(AppColors.accent)
+                    .foregroundStyle(accentColor)
                 }
                 .chartLegend(.hidden)
                 .chartXScale(domain: prepared.chartXDomain)
@@ -95,7 +104,7 @@ struct JumpingRateGraphView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onChange(of: samples, initial: true) { _, samples in
+        .onChange(of: samples) { _, samples in
             prepared = PreparedRateChart(samples: samples)
         }
     }

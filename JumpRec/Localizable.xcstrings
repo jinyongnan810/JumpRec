@@ -4974,6 +4974,7 @@
       }
     },
     "New PR" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {

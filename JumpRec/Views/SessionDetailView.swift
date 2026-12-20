@@ -98,7 +98,7 @@ struct SessionDetailView: View {
                     caloriesText: "\(Int(session.caloriesBurned.rounded()))",
                     averageRateText: averageRateText,
                     rateSamples: rateSamples,
-                    hasNewRecord: false
+                    detailStats: WorkoutShareDetailStat.items(for: session, derivedMetrics: derivedMetrics)
                 )
             }
             ToolbarItem(placement: .primaryAction) {
