@@ -269,11 +269,9 @@ final class JumpRecState: NSObject, @unchecked Sendable {
         Int(activeElapsed())
     }
 
-    /// Returns the current session duration formatted as `mm:ss`.
+    /// Returns the current session duration formatted to match SwiftUI's `.timer` style.
     var elapsedFormatted: String {
-        let minutes = durationSeconds / 60
-        let seconds = durationSeconds % 60
-        return String(format: "%02d:%02d", minutes, seconds)
+        formattedTimerText(seconds: durationSeconds)
     }
 
     /// Returns the current average jump rate in jumps per minute.

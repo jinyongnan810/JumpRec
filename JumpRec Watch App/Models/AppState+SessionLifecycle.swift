@@ -355,8 +355,11 @@ extension JumpRecState {
             accumulatedPausedDuration += max(0, now.timeIntervalSince(pauseStartedAt))
             self.pauseStartedAt = nil
         }
+        let pausedDuration = accumulatedPausedDuration
         let effectiveEnd = startTime.map { $0.addingTimeInterval(activeElapsed(at: now)) } ?? now
         endTime = effectiveEnd
+        // `endTime` already excludes pause time, so clear the accumulator to avoid double subtraction.
+        accumulatedPausedDuration = 0
         let doubleUndersCount = motionManager?.doubleUndersCount
             ?? SessionMetricsCalculator.doubleUndersCount(from: jumps)
         WKInterfaceDevice.current().play(.stop)
@@ -371,7 +374,7 @@ extension JumpRecState {
                 startTime: startTime,
                 endTime: effectiveEnd,
                 doubleUndersCount: doubleUndersCount,
-                pausedDuration: accumulatedPausedDuration
+                pausedDuration: pausedDuration
             )
         )
 

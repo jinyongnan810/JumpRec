@@ -297,6 +297,8 @@ extension JumpRecState {
         motionManager?.stopTracking()
         let motionSamples = motionManager?.consumeRecordedSamples() ?? []
         endTime = effectiveEndTime
+        // `endTime` already excludes pause time, so clear the accumulator to avoid double subtraction.
+        accumulatedPausedDuration = 0
         sessionState = .complete
 
         syncIdleTimer()

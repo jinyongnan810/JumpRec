@@ -105,9 +105,9 @@ struct JumpRecLiveActivityWidget: Widget {
         Group {
             if let endedAt = context.state.endedAt {
                 let interval = Int(endedAt.timeIntervalSince(context.attributes.startedAt))
-                Text(String(format: "%02d:%02d", interval / 60, interval % 60))
+                Text(formattedTimerText(seconds: interval))
             } else if context.state.isPaused == true, let elapsed = context.state.pausedElapsedSeconds {
-                Text(String(format: "%02d:%02d", max(0, elapsed) / 60, max(0, elapsed) % 60))
+                Text(formattedTimerText(seconds: elapsed))
             } else {
                 Text(context.state.activeTimerStart ?? context.attributes.startedAt, style: .timer)
             }
@@ -182,11 +182,11 @@ private struct JumpRecLiveActivityView: View {
     private var durationView: some View {
         if let endedAt = context.state.endedAt {
             let interval = Int(endedAt.timeIntervalSince(context.attributes.startedAt))
-            Text(String(format: "%02d:%02d", interval / 60, interval % 60))
+            Text(formattedTimerText(seconds: interval))
                 .font(AppFonts.liveActivityTimer)
                 .foregroundStyle(AppColors.textPrimary)
         } else if context.state.isPaused == true, let elapsed = context.state.pausedElapsedSeconds {
-            Text(String(format: "%02d:%02d", max(0, elapsed) / 60, max(0, elapsed) % 60))
+            Text(formattedTimerText(seconds: elapsed))
                 .font(AppFonts.liveActivityTimer)
                 .foregroundStyle(AppColors.warning)
         } else {

@@ -39,7 +39,11 @@ extension JumpRecState {
             accumulatedPausedDuration += max(0, Date().timeIntervalSince(pauseStartedAt))
             self.pauseStartedAt = nil
         }
-        endTime = endTime ?? startTime.addingTimeInterval(activeElapsed())
+        if endTime == nil {
+            endTime = startTime.addingTimeInterval(activeElapsed())
+            // `endTime` already excludes pause time, so clear the accumulator to avoid double subtraction.
+            accumulatedPausedDuration = 0
+        }
         sessionState = .complete
         syncIdleTimer()
         syncLiveActivity()
@@ -205,10 +209,18 @@ extension JumpRecState {
 
         cancelMinuteAnnouncements()
         if let pausedDuration = payload.pausedDuration {
-            accumulatedPausedDuration = pausedDuration
+            if let incomingEndTime = payload.endTime {
+                endTime = incomingEndTime
+                // Watch's app-level `.ended` payload sends a pause-adjusted `endTime`; clear the accumulator.
+                accumulatedPausedDuration = 0
+            } else {
+                accumulatedPausedDuration = pausedDuration
+                endTime = endTime ?? Date()
+            }
+        } else if sessionState != .complete {
+            endTime = payload.endTime ?? Date()
         }
         pauseStartedAt = nil
-        endTime = payload.endTime ?? Date()
         if let doubleUndersCount = payload.doubleUndersCount {
             self.doubleUndersCount = doubleUndersCount
         }

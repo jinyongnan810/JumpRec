@@ -125,10 +125,9 @@ class JumpRecState: NSObject, @unchecked Sendable {
         return String(format: "%02d:%02d", minutes, seconds)
     }
 
-    /// Returns the live formatted active duration for paused display.
+    /// Returns the live formatted active duration matching `.timer` style for paused display.
     var elapsedFormatted: String {
-        let total = Int(activeElapsed())
-        return String(format: "%02d:%02d", total / 60, total % 60)
+        formattedTimerText(seconds: Int(activeElapsed()))
     }
 
     /// Coordinates background speech synthesis and audio session ducking off the main actor.
