@@ -61,9 +61,7 @@ struct JumpRecHomeWidgetView: View {
     private var smallView: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
-                Image(systemName: "figure.jumprope")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(AppColors.accent)
+                appIcon(size: 16)
                 Text("JumpRec")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(AppColors.textSecondary)
@@ -95,9 +93,7 @@ struct JumpRecHomeWidgetView: View {
         HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
-                    Image(systemName: "figure.jumprope")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(AppColors.accent)
+                    appIcon(size: 18)
                     Text("JumpRec")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(AppColors.textPrimary)
@@ -148,6 +144,14 @@ struct JumpRecHomeWidgetView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func appIcon(size: CGFloat) -> some View {
+        Image("JumpRecWidgetIcon")
+            .resizable()
+            .scaledToFit()
+            .frame(width: size, height: size)
+            .widgetAccentable()
     }
 }
 
