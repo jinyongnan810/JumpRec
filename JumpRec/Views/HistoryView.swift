@@ -137,6 +137,9 @@ struct HistoryView: View {
                                     onNextYear: {
                                         displayedYear = calendar.date(byAdding: .year, value: 1, to: displayedYear) ?? displayedYear
                                     },
+                                    onJumpToCurrentYear: {
+                                        displayedYear = Date()
+                                    },
                                     onDeleteSessions: promptDeleteSessions,
                                     onRefresh: {
                                         await dataStore.manualSyncCheck()
@@ -601,9 +604,12 @@ private struct MonthSessionsList: View {
 
 private struct YearSessionsList: View {
     @Query private var sessions: [JumpSession]
+    @Environment(\.locale) private var locale
 
     @State private var hasHeaderAppeared = false
     @State private var hasAppeared = false
+    /// Filters the workout list to a single month (1 = January, 12 = December) when tapped in the chart.
+    @State private var selectedMonth: Int?
 
     let displayedYear: Date
     let yearRange: DateInterval
@@ -612,6 +618,7 @@ private struct YearSessionsList: View {
     let showsSelection: Bool
     let onPreviousYear: () -> Void
     let onNextYear: () -> Void
+    let onJumpToCurrentYear: () -> Void
     let onDeleteSessions: ([JumpSession]) -> Void
     let onRefresh: () async -> Void
 
@@ -625,6 +632,7 @@ private struct YearSessionsList: View {
         showsSelection: Bool,
         onPreviousYear: @escaping () -> Void,
         onNextYear: @escaping () -> Void,
+        onJumpToCurrentYear: @escaping () -> Void,
         onDeleteSessions: @escaping ([JumpSession]) -> Void,
         onRefresh: @escaping () async -> Void
     ) {
@@ -635,6 +643,7 @@ private struct YearSessionsList: View {
         self.showsSelection = showsSelection
         self.onPreviousYear = onPreviousYear
         self.onNextYear = onNextYear
+        self.onJumpToCurrentYear = onJumpToCurrentYear
         self.onDeleteSessions = onDeleteSessions
         self.onRefresh = onRefresh
 
@@ -675,6 +684,36 @@ private struct YearSessionsList: View {
         return totals
     }
 
+    /// Workout counts grouped by month index (0 = January, 11 = December).
+    private var monthlyWorkoutCounts: [Int] {
+        var counts = Array(repeating: 0, count: 12)
+        for session in sessions {
+            let month = calendar.component(.month, from: session.startedAt)
+            if (1 ... 12).contains(month) {
+                counts[month - 1] += 1
+            }
+        }
+        return counts
+    }
+
+    /// Sessions matching the active month filter, or all sessions in the year when no month is selected.
+    private var displayedSessions: [JumpSession] {
+        guard let selectedMonth else { return sessions }
+        return sessions.filter { calendar.component(.month, from: $0.startedAt) == selectedMonth }
+    }
+
+    /// Localized month heading for the filtered month, if one is selected.
+    private var selectedMonthHeaderText: String? {
+        guard let selectedMonth else { return nil }
+        var localizedCalendar = calendar
+        localizedCalendar.locale = locale
+        let index = selectedMonth - 1
+        guard localizedCalendar.standaloneMonthSymbols.indices.contains(index) else {
+            return String(selectedMonth)
+        }
+        return localizedCalendar.standaloneMonthSymbols[index]
+    }
+
     var body: some View {
         List {
             Section {
@@ -683,8 +722,16 @@ private struct YearSessionsList: View {
                     totalJumps: totalJumps,
                     workoutCount: sessions.count,
                     monthlyJumps: monthlyJumps,
+                    monthlyWorkoutCounts: monthlyWorkoutCounts,
+                    selectedMonth: selectedMonth,
+                    onSelectMonth: { month in
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            selectedMonth = month
+                        }
+                    },
                     onPreviousYear: onPreviousYear,
-                    onNextYear: onNextYear
+                    onNextYear: onNextYear,
+                    onJumpToCurrentYear: onJumpToCurrentYear
                 )
                 .listRowSeparator(.hidden)
                 .staggeredAppearance(isVisible: hasHeaderAppeared, index: 0)
@@ -703,8 +750,10 @@ private struct YearSessionsList: View {
             }
 
             Section {
-                if sessions.isEmpty {
-                    Text(String(format: String(localized: "No workouts in %d."), yearNumber))
+                if displayedSessions.isEmpty {
+                    Text(selectedMonth == nil
+                        ? String(format: String(localized: "No workouts in %d."), yearNumber)
+                        : String(localized: "No workouts in this month."))
                         .font(AppFonts.bodyRegular)
                         .foregroundStyle(AppColors.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .center)
@@ -714,7 +763,7 @@ private struct YearSessionsList: View {
                         .listRowBackground(Color.clear)
                         .staggeredAppearance(isVisible: hasAppeared, index: 2)
                 } else {
-                    ForEach(Array(sessions.enumerated()), id: \.element.id) { index, session in
+                    ForEach(Array(displayedSessions.enumerated()), id: \.element.id) { index, session in
                         Button {
                             selectedSession = session
                         } label: {
@@ -730,12 +779,27 @@ private struct YearSessionsList: View {
                     .onDelete(perform: deleteSessions)
                 }
             } header: {
-                Text(String(format: String(localized: "WORKOUTS IN %d"), yearNumber))
-                    .font(AppFonts.badgeLabel)
-                    .tracking(2)
-                    .foregroundStyle(AppColors.textMuted)
-                    .textCase(nil)
-                    .padding(.horizontal, 24)
+                HStack {
+                    Text(selectedMonthHeaderText ?? String(format: String(localized: "WORKOUTS IN %d"), yearNumber))
+                        .font(AppFonts.badgeLabel)
+                        .tracking(2)
+                        .foregroundStyle(AppColors.textMuted)
+                        .textCase(nil)
+
+                    Spacer()
+
+                    if selectedMonth != nil {
+                        Button("Show all") {
+                            withAnimation(.easeInOut(duration: 0.2)) {
+                                selectedMonth = nil
+                            }
+                        }
+                        .font(AppFonts.bodySmall)
+                        .foregroundStyle(AppColors.accent)
+                        .textCase(nil)
+                    }
+                }
+                .padding(.horizontal, 24)
             }
         }
         .listStyle(.plain)
@@ -749,6 +813,7 @@ private struct YearSessionsList: View {
             hasHeaderAppeared = true
         }
         .task(id: displayedYear) {
+            selectedMonth = nil
             hasAppeared = false
             await Task.yield()
             hasAppeared = true
@@ -756,7 +821,7 @@ private struct YearSessionsList: View {
     }
 
     private func deleteSessions(at offsets: IndexSet) {
-        onDeleteSessions(offsets.map { sessions[$0] })
+        onDeleteSessions(offsets.map { displayedSessions[$0] })
     }
 
     private func formatCount(_ value: Int) -> String {
