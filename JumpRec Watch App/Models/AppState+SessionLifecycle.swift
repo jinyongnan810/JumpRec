@@ -461,14 +461,15 @@ extension JumpRecState {
         speak(text: localizedJumpAnnouncement(for: milestone))
     }
 
-    /// Starts cancellable structured-concurrency work for minute announcements.
+    /// Starts cancellable structured-concurrency work aligned to active elapsed minute boundaries.
     func startMinuteAnnouncements() {
         cancelMinuteAnnouncements()
         minuteAnnouncementTask = Task { [weak self] in
             while !Task.isCancelled {
+                guard let self, let delay = nextMinuteAnnouncementDelay() else { return }
                 do {
-                    // Sleep between minute cues without blocking the main actor.
-                    try await Task.sleep(for: .seconds(60))
+                    // Sleep until the next whole-minute active boundary without blocking the main actor.
+                    try await Task.sleep(for: .seconds(delay))
                 } catch is CancellationError {
                     return
                 } catch {
@@ -476,10 +477,21 @@ extension JumpRecState {
                     return
                 }
 
-                guard let self else { return }
+                guard !Task.isCancelled else { return }
                 handleMinuteLandmark()
             }
         }
+    }
+
+    /// Returns the delay until the next whole-minute active boundary, or `nil` when tracking is inactive.
+    private func nextMinuteAnnouncementDelay() -> TimeInterval? {
+        guard jumpState == .jumping, startTime != nil else {
+            return nil
+        }
+        let elapsed = activeElapsed()
+        let nextMinute = Int(elapsed / 60) + 1
+        // Clamp slightly above zero so early wake jitter retries cleanly without spinning.
+        return max(0.05, Double(nextMinute * 60) - elapsed)
     }
 
     /// Cancels pending minute-announcement work for the current workout.
