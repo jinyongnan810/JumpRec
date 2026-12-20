@@ -590,3 +590,52 @@ private struct ActiveWorkoutControls: View {
         .background(AppColors.bgPrimary)
         .preferredColorScheme(.dark)
 }
+
+#if DEBUG
+    private struct DuoTransitionPreview: View {
+        @State private var settings = JumpRecSettings()
+        @State private var appState = JumpRecState()
+
+        var body: some View {
+            HomeView(
+                settings: settings,
+                appState: appState,
+                onStart: { activateSession() },
+                onStop: { appState.sessionState = .idle }
+            )
+            .overlay(alignment: .topLeading) {
+                Button(appState.isSessionOngoing ? "Set Idle" : "Set Active") {
+                    if appState.isSessionOngoing {
+                        appState.sessionState = .idle
+                    } else {
+                        activateSession()
+                    }
+                }
+                .font(.caption.weight(.semibold))
+                .buttonStyle(.borderedProminent)
+                .tint(AppColors.accent)
+                .foregroundStyle(AppColors.accentForeground)
+                .padding(.top, 12)
+                .padding(.leading, 12)
+            }
+            .environment(MyDataStore.shared)
+            .background(AppColors.bgPrimary)
+            .preferredColorScheme(.dark)
+        }
+
+        private func activateSession() {
+            appState.activeMotionSource = .airpods
+            appState.sessionGoalType = .count
+            appState.sessionGoalValue = Int(settings.jumpCount)
+            appState.jumpCount = 182
+            appState.caloriesBurned = 7
+            appState.heartRate = 111
+            appState.startTime = .now.addingTimeInterval(-82)
+            appState.sessionState = .active
+        }
+    }
+
+    #Preview("Duo Outer Transition", traits: .fixedLayout(width: 466, height: 678)) {
+        DuoTransitionPreview()
+    }
+#endif

@@ -52,8 +52,8 @@ struct WorkoutDashboardView<Progress: View, Controls: View>: View {
                     }
                     // Keep the ring's position independent of the controls' height.
                     .padding(.top, topSpacing)
-                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: isWorkoutActive)
                     .padding(isCompactVertical ? 16 : 24)
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: isWorkoutActive)
                     .frame(minHeight: geometry.size.height, alignment: isHorizontal ? .center : .top)
                 }
                 .scrollIndicators(.hidden)
