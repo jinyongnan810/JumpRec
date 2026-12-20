@@ -33,11 +33,14 @@ struct WorkoutDashboardView<Progress: View, Controls: View>: View {
                 .arrangementViewStyle(.split)
             } else {
                 let isHorizontal = geometry.size.width > geometry.size.height && !dynamicTypeSize.isAccessibilitySize
-                let layout = isHorizontal ? AnyLayout(HStackLayout(spacing: 24)) : AnyLayout(VStackLayout(spacing: 24))
+                let isCompactVertical = !isHorizontal && isWorkoutActive && geometry.size.height < 640
+                let layout = isHorizontal ? AnyLayout(HStackLayout(spacing: 24)) : AnyLayout(VStackLayout(spacing: isCompactVertical ? 16 : 24))
                 let availableWidth = isHorizontal ? (geometry.size.width - 72) / 2 : geometry.size.width - 48
-                let availableHeight = isHorizontal ? max(120, geometry.size.height - 66) : 270
+                let availableHeight = isHorizontal
+                    ? max(120, geometry.size.height - 66)
+                    : (isCompactVertical ? max(160, min(270, geometry.size.height - 350)) : 270)
                 let diameter = max(0, min(270, min(availableWidth - 18, availableHeight)))
-                let topSpacing = isHorizontal ? 0 : diameter / (isWorkoutActive ? 6 : 2)
+                let topSpacing = isHorizontal ? 0 : (isCompactVertical ? 4 : diameter / (isWorkoutActive ? 6 : 2))
 
                 ScrollView {
                     layout {
@@ -50,7 +53,7 @@ struct WorkoutDashboardView<Progress: View, Controls: View>: View {
                     // Keep the ring's position independent of the controls' height.
                     .padding(.top, topSpacing)
                     .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: isWorkoutActive)
-                    .padding(24)
+                    .padding(isCompactVertical ? 16 : 24)
                     .frame(minHeight: geometry.size.height, alignment: isHorizontal ? .center : .top)
                 }
                 .scrollIndicators(.hidden)

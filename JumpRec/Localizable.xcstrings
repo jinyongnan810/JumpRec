@@ -4408,34 +4408,6 @@
         }
       }
     },
-    "Longest Jump Strikes" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最長連続ジャンプ回数"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "최장 연속 줄넘기"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最长连续跳跃"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最長連續跳躍"
-          }
-        }
-      }
-    },
     "Longest Session" : {
       "localizations" : {
         "ja" : {

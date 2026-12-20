@@ -244,17 +244,19 @@ struct SettingsView: View {
                 .font(AppFonts.watchBody)
                 .foregroundStyle(AppColors.accent)
 
-            Text(titleKey)
-                .font(AppFonts.watchSectionTitle)
-                .foregroundStyle(AppColors.textPrimary)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(titleKey)
+                    .font(AppFonts.watchSectionTitle)
+                    .foregroundStyle(AppColors.textPrimary)
+
+                Text(detail)
+                    .font(AppFonts.watchGoalChip)
+                    .foregroundStyle(AppColors.textMuted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
 
             Spacer(minLength: 4)
-
-            Text(detail)
-                .font(AppFonts.watchGoalChip)
-                .foregroundStyle(AppColors.textMuted)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
 
             if isSelected {
                 Image(systemName: "checkmark.circle.fill")

@@ -111,7 +111,7 @@ struct RecordsSheetView: View {
                                 }
                             }
                             .listRowBackground(Color.clear)
-                            .listRowInsets(EdgeInsets(top: 5, leading: 36, bottom: 5, trailing: 36))
+                            .listRowInsets(EdgeInsets(top: 5, leading: 24, bottom: 5, trailing: 24))
                             .listRowSeparator(.hidden)
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                                 // Omit role: .destructive so UIKit does not attempt row deletion before confirmation.
@@ -403,16 +403,34 @@ private struct RecordCardView: View {
                     .font(AppFonts.bodyRegular)
                     .foregroundStyle(AppColors.textPrimary)
 
-                HStack {
-                    Text(displayValue)
-                        .font(AppFonts.statValueMonospaced)
-                        .foregroundStyle(AppColors.accent)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) {
+                        Text(displayValue)
+                            .font(AppFonts.statValueMonospaced)
+                            .foregroundStyle(AppColors.accent)
+                            .fixedSize(horizontal: true, vertical: false)
 
-                    Spacer()
+                        Spacer(minLength: 8)
 
-                    Text(Self.dateFormatter.string(from: record.achievedAt))
-                        .font(AppFonts.supportingMonospaced)
-                        .foregroundStyle(AppColors.textSecondary)
+                        Text(Self.dateFormatter.string(from: record.achievedAt))
+                            .font(AppFonts.supportingMonospaced)
+                            .foregroundStyle(AppColors.textSecondary)
+                            .fixedSize(horizontal: true, vertical: false)
+                    }
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(displayValue)
+                            .font(AppFonts.statValueMonospaced)
+                            .foregroundStyle(AppColors.accent)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+
+                        Text(Self.dateFormatter.string(from: record.achievedAt))
+                            .font(AppFonts.supportingMonospaced)
+                            .foregroundStyle(AppColors.textSecondary)
+                            .lineLimit(1)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
 

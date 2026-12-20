@@ -152,7 +152,7 @@ struct SessionMetricsSummaryView: View {
             }
 
             SessionBreakdownRow(
-                label: "Longest Jump Strikes",
+                label: "Longest Jump Streak",
                 explanation: SessionBreakdownExplanation(
                     id: "longest-streak",
                     title: "Longest Streak",

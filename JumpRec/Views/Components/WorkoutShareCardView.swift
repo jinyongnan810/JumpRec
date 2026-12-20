@@ -43,7 +43,7 @@ struct WorkoutShareDetailStat: Identifiable {
         stats.append(
             WorkoutShareDetailStat(
                 id: "longest-streak",
-                label: "Longest Jump Strikes",
+                label: "Longest Jump Streak",
                 value: session.formattedLongestStreak
             )
         )
@@ -323,7 +323,7 @@ struct WorkoutShareButton: View {
             WorkoutShareDetailStat(id: "peak-rate", label: "Peak Rate", value: "176/m"),
             WorkoutShareDetailStat(id: "calories-per-minute", label: "Calories Per Minute", value: "26.8 kcal/min"),
             WorkoutShareDetailStat(id: "rhythm-consistency", label: "Rhythm Consistency", value: "88%"),
-            WorkoutShareDetailStat(id: "longest-streak", label: "Longest Jump Strikes", value: "286"),
+            WorkoutShareDetailStat(id: "longest-streak", label: "Longest Jump Streak", value: "286"),
             WorkoutShareDetailStat(id: "double-unders", label: "Double Unders", value: "18"),
             WorkoutShareDetailStat(id: "short-breaks", label: "Short Breaks", value: "4"),
             WorkoutShareDetailStat(id: "long-breaks", label: "Long Breaks", value: "1"),
@@ -354,7 +354,7 @@ struct WorkoutShareButton: View {
             WorkoutShareDetailStat(id: "peak-rate", label: "Peak Rate", value: "148/m"),
             WorkoutShareDetailStat(id: "calories-per-minute", label: "Calories Per Minute", value: "18.0 kcal/min"),
             WorkoutShareDetailStat(id: "rhythm-consistency", label: "Rhythm Consistency", value: "82%"),
-            WorkoutShareDetailStat(id: "longest-streak", label: "Longest Jump Strikes", value: "140"),
+            WorkoutShareDetailStat(id: "longest-streak", label: "Longest Jump Streak", value: "140"),
             WorkoutShareDetailStat(id: "short-breaks", label: "Short Breaks", value: "2"),
             WorkoutShareDetailStat(id: "long-breaks", label: "Long Breaks", value: "0"),
         ],
