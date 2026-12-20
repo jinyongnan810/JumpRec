@@ -447,8 +447,7 @@ private struct ActiveWorkoutRing: View {
     let diameter: CGFloat
 
     var body: some View {
-        let isPaused = appState.sessionState == .paused
-        if (appState.sessionGoalType ?? settings.goalType) == .time, !isPaused {
+        if (appState.sessionGoalType ?? settings.goalType) == .time, appState.sessionState == .active {
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 ActiveWorkoutRingContent(appState: appState, settings: settings, now: context.date, diameter: diameter)
             }
@@ -504,7 +503,7 @@ private struct ActiveWorkoutControls: View {
                     StatCardView(
                         label: isCountGoal ? "TIME" : "JUMPS",
                         value: isCountGoal ? appState.elapsedFormatted : appState.jumpCount.formatted(),
-                        timerStart: isCountGoal && !isPaused ? appState.activeTimerStart : nil
+                        timerStart: isCountGoal && appState.sessionState == .active ? appState.activeTimerStart : nil
                     )
                     StatCardView(label: "CALORIES", value: "\(Int(appState.caloriesBurned.rounded()))")
                 }

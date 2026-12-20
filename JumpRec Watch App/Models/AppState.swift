@@ -105,7 +105,7 @@ class JumpRecState: NSObject, @unchecked Sendable {
 
     /// Timer anchor shifted forward by accumulated pause time.
     var activeTimerStart: Date? {
-        guard let startTime else { return nil }
+        guard isSessionOngoing, let startTime else { return nil }
         return startTime.addingTimeInterval(accumulatedPausedDuration)
     }
 

@@ -208,6 +208,7 @@ extension JumpRecState {
         { return }
 
         cancelMinuteAnnouncements()
+        let fallbackEndTime = payload.endTime ?? Date()
         if let pausedDuration = payload.pausedDuration {
             if let incomingEndTime = payload.endTime {
                 endTime = incomingEndTime
@@ -215,10 +216,14 @@ extension JumpRecState {
                 accumulatedPausedDuration = 0
             } else {
                 accumulatedPausedDuration = pausedDuration
-                endTime = endTime ?? Date()
+                endTime = endTime ?? fallbackEndTime
             }
         } else if sessionState != .complete {
-            endTime = payload.endTime ?? Date()
+            // Fold any in-progress pause into the accumulator before accepting a raw wall-clock `endTime`.
+            if let pauseStartedAt {
+                accumulatedPausedDuration += max(0, fallbackEndTime.timeIntervalSince(pauseStartedAt))
+            }
+            endTime = fallbackEndTime
         }
         pauseStartedAt = nil
         if let doubleUndersCount = payload.doubleUndersCount {

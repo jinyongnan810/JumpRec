@@ -67,7 +67,7 @@ struct JumpingView: View {
                 HStack {
                     TimerView(
                         startTime: appState.activeTimerStart ?? Date(),
-                        frozenText: isPaused ? appState.elapsedFormatted : nil
+                        frozenText: appState.jumpState == .jumping ? nil : appState.elapsedFormatted
                     )
                     .font(AppFonts.watchMetricDetail)
                     .foregroundStyle(AppColors.textSecondary)
